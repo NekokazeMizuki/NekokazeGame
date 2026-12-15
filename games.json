@@ -1,1 +1,10 @@
-[]
+[
+ {
+  "id": "zona-karat",
+  "nama": "Zona Karat",
+  "kategori": "Survival",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
+  "versi": 1797328936359
+ }
+]
