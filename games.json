@@ -6,5 +6,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
   "versi": 1797328936359
+ },
+ {
+  "id": "roh-fajar",
+  "nama": "Roh Fajar",
+  "kategori": "Adventure, Survival",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.html",
+  "versi": 1797330303490
  }
 ]
