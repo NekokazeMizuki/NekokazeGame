@@ -14,5 +14,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.html",
   "versi": 1797330542202
+ },
+ {
+  "id": "rongawi",
+  "nama": "Rongawi",
+  "kategori": "mis. Horor",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.html",
+  "versi": 1797332163522
  }
 ]
