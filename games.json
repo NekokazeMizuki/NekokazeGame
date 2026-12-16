@@ -1,13 +1,5 @@
 [
  {
-  "id": "zona-karat",
-  "nama": "Zona Karat",
-  "kategori": "Survival",
-  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
-  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
-  "versi": 1797328936359
- },
- {
   "id": "roh-fajar",
   "nama": "Roh Fajar",
   "kategori": "mis. Adventure",
@@ -30,5 +22,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/catur-duel.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/catur-duel.html",
   "versi": 1797394755006
+ },
+ {
+  "id": "zona-karat",
+  "nama": "Zona Karat",
+  "kategori": "Survival",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
+  "versi": 1797401543290
  }
 ]
