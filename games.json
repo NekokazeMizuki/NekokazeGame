@@ -22,5 +22,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.html",
   "versi": 1797332174008
+ },
+ {
+  "id": "catur-duel",
+  "nama": "Catur Duel",
+  "kategori": "Strategi",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/catur-duel.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/catur-duel.html",
+  "versi": 1797394755006
  }
 ]
