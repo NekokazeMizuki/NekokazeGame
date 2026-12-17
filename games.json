@@ -1,13 +1,5 @@
 [
  {
-  "id": "roh-fajar",
-  "nama": "Roh Fajar",
-  "kategori": "mis. Adventure",
-  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.jpg",
-  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.html",
-  "versi": 1797330542202
- },
- {
   "id": "catur-duel",
   "nama": "Catur Duel",
   "kategori": "Strategi",
@@ -30,5 +22,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.html",
   "versi": 1797482804781
+ },
+ {
+  "id": "roh-fajar",
+  "nama": "Roh Fajar",
+  "kategori": "Adventure",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.html",
+  "versi": 1797482938767
  }
 ]
