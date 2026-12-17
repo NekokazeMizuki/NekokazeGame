@@ -30,5 +30,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/roh-fajar.html",
   "versi": 1797482938767
+ },
+ {
+  "id": "warung-neko",
+  "nama": "Warung Neko",
+  "kategori": "Simulasi",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/warung-neko.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/warung-neko.html",
+  "versi": 1797493590703
  }
 ]
