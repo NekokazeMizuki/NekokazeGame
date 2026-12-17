@@ -8,14 +8,6 @@
   "versi": 1797330542202
  },
  {
-  "id": "rongawi",
-  "nama": "Rongawi",
-  "kategori": "mis. Horor",
-  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.jpg",
-  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.html",
-  "versi": 1797332174008
- },
- {
   "id": "catur-duel",
   "nama": "Catur Duel",
   "kategori": "Strategi",
@@ -30,5 +22,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
   "versi": 1797464541703
+ },
+ {
+  "id": "rongawi",
+  "nama": "Rongawi",
+  "kategori": "Horor",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/rongawi.html",
+  "versi": 1797482804781
  }
 ]
