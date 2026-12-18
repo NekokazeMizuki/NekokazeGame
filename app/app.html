@@ -17,6 +17,8 @@ button{font-family:inherit}
 header{padding:14px 14px 6px;flex:none}
 h1{margin:0 0 10px;font-size:19px;display:flex;align-items:center;gap:9px;user-select:none;-webkit-user-select:none;font-weight:800;letter-spacing:.2px}
 h1 .logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:17px}
+h1{flex-wrap:wrap;row-gap:4px}#jt{cursor:pointer;border-bottom:2px solid transparent}#jt.on{border-bottom-color:var(--ac)}
+h1 .bag{border:1px solid var(--line);background:var(--p2);color:var(--mu);border-radius:14px;padding:3px 10px;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;letter-spacing:0}h1 .bag.on{background:linear-gradient(135deg,var(--ac),var(--ac2));color:#04201a;border-color:transparent}
 h1 small{margin-left:auto;font-size:11px;font-weight:600;color:var(--mu);background:var(--p2);padding:3px 10px;border-radius:10px}
 .sbox{position:relative}
 .sbox::before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.7;pointer-events:none}
@@ -119,6 +121,7 @@ h1 small{margin-left:auto;font-size:11px;font-weight:600;color:var(--mu);backgro
 /* ===== tampilan padat ===== */
 body.rk header,body.kt header{padding:8px 12px 2px}body.rk h1,body.kt h1{margin:0 0 6px;font-size:16px}body.rk h1 .logo,body.kt h1 .logo{width:26px;height:26px;font-size:14px;border-radius:8px}
 body.rk #q,body.kt #q{padding:7px 12px 7px 34px;font-size:13px}body.rk .sbox::before,body.kt .sbox::before{left:11px;font-size:12px}
+body.rk #lokal,body.kt #lokal{padding:6px 10px!important;font-size:12px!important}
 body.rk #kirim,body.rk #akunb,body.rk #tampilb,body.kt #kirim,body.kt #akunb,body.kt #tampilb{padding:6px 10px!important;font-size:12px!important;margin-top:0}
 body.rk .tabs,body.kt .tabs{margin-top:6px}body.rk .tab,body.kt .tab{padding:4px 10px;font-size:12px}body.rk #status,body.kt #status{margin-top:5px;padding:4px 9px;font-size:11px}
 body.rk #grid,body.kt #grid{padding:6px 12px 8px;gap:6px}body.rk #ver,body.kt #ver{padding:2px 12px 5px}
@@ -133,14 +136,14 @@ body.kt .info b{white-space:normal;font-size:11.5px;line-height:1.2;display:-web
   <section id="left"><div id="pv"></div></section>
   <section id="right">
     <header>
-      <h1 id="judul"><span class="logo">🎮</span><span>Game Center</span><small id="cnt"></small></h1>
+      <h1 id="judul"><span class="logo">🎮</span><span id="jt" class="on">Game Center</span><button class="bag" data-b="emulator">🕹️ Emulator</button><button class="bag" data-b="pc">💻 PC</button><small id="cnt"></small></h1>
       <div class="sbox"><input id="q" placeholder="Cari game..." autocomplete="off"></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kirim" style="flex:1;padding:9px 12px;font-size:13px">⬆ Upload game buatanmu</button><button class="btn sek" id="akunb" style="padding:9px 14px;font-size:13px">👤</button><button class="btn sek" id="tampilb" style="padding:9px 14px;font-size:13px">☰</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kirim" style="flex:1;padding:9px 12px;font-size:13px">⬆ Upload game buatanmu</button><button class="btn sek" id="lokal" style="display:none;padding:9px 12px;font-size:13px">▶ Dari HP</button><button class="btn sek" id="akunb" style="padding:9px 14px;font-size:13px">👤</button><button class="btn sek" id="tampilb" style="padding:9px 14px;font-size:13px">☰</button></div>
       <div class="tabs" id="tabs"></div>
       <div id="status"></div>
     </header>
     <div id="grid"></div>
-    <div id="ver">Game Center v24</div>
+    <div id="ver">Game Center v27</div>
   </section>
 </div>
 <div id="modal"><div id="box"></div></div>
@@ -222,18 +225,34 @@ let statT; const status = t => { const e = $("status"); e.textContent = t; clear
 const warna = s => { const x = Math.abs(Number(hash(s))) % 360; return `linear-gradient(135deg,hsl(${x} 55% 40%),hsl(${(x + 45) % 360} 60% 26%))`; };
 
 // ===== tampilan daftar =====
+// bagian: game biasa | emulator (ROM/SWF) | PC (DOS/web). Disimpan lewat awalan kategori, jadi server tidak perlu diubah
+let bag = "game";
+const PFX = { emulator: "Emu/", pc: "PC/" };
+const bagianDari = g => /^Emu\//.test(g.kategori || "") ? "emulator" : /^PC\//.test(g.kategori || "") ? "pc" : "game";
+const katTampil = g => String(g.kategori || "").replace(/^(Emu|PC)\//, "");
+const DEFKAT = { emulator: ["NES", "SNES", "Game Boy", "GBA", "Genesis", "Master System", "Game Gear", "Atari 2600", "PC Engine", "Flash"], pc: ["DOS", "Web"] };
+const TEKS = {
+  game: { judul: "⬆ Upload gamemu", tombol: "⬆ Upload game buatanmu", kosong: "Belum ada game", kt: "mis. Horor, Aksi, Puzzle", label: "File game (HTML / ZIP game web, maks 10 MB)", hint: "Bisa file HTML atau ZIP game web (ada index.html)." },
+  emulator: { judul: "⬆ Upload ROM / game emulator", tombol: "⬆ Upload ROM / SWF", kosong: "Belum ada game emulator. Upload ROM pertamamu! 🕹️", kt: "Konsol (otomatis dari file)", label: "File ROM / SWF (maks ±7 MB)", hint: "Bisa ROM NES, SNES, Game Boy/Color, GBA, Genesis, Master System, Game Gear, Atari 2600, PC Engine, atau Flash (.swf). Upload hanya ROM yang kamu berhak memilikinya." },
+  pc: { judul: "⬆ Upload game PC", tombol: "⬆ Upload game PC", kosong: "Belum ada game PC. Upload game DOS atau game web! 💻", kt: "mis. DOS, Web (otomatis)", label: "File game PC (.zip / .exe DOS / .html, maks ±7 MB)", hint: "Yang bisa dimainkan: game DOS lama (ZIP berisi .exe/.com/.bat, atau satu .exe/.com DOS) dan game web (HTML / ZIP ber-index.html). Game Windows/Steam modern tidak bisa jalan di browser. Nama folder & file di ZIP DOS harus format DOS (maks 8 huruf). Butuh keyboard/mouse." }
+};
+function pilihBagian(b) {
+  bag = b; kat = "Semua"; sel = null;
+  document.querySelectorAll(".bag").forEach(x => x.classList.toggle("on", x.dataset.b === b)); $("jt").classList.toggle("on", b === "game");
+  $("kirim").textContent = TEKS[b].tombol; $("lokal").style.display = b === "emulator" ? "" : "none"; buatTab(); render();
+}
 let sel = null, pvKey = "", pvBlob = null, pvTok = 0;
 function render() {
   const cari = $("q").value.trim().toLowerCase(), grid = $("grid");
   grid.replaceChildren();
-  const list = semua().filter(g => (kat === "Semua" || g.kategori === kat) && g.nama.toLowerCase().includes(cari));
+  const list = semua().filter(g => bagianDari(g) === bag && (kat === "Semua" || katTampil(g) === kat) && g.nama.toLowerCase().includes(cari));
   $("cnt").textContent = list.length + " game";
   if (!list.some(g => g.id === sel)) sel = list.length ? list[0].id : null;
-  if (!list.length) grid.append(h("div", { className: "kosong", textContent: cari ? "Tidak ada game yang cocok 🔎" : "Belum ada game" }));
+  if (!list.length) grid.append(h("div", { className: "kosong", textContent: cari ? "Tidak ada game yang cocok 🔎" : TEKS[bag].kosong }));
   list.forEach(g => {
     const th = h("div", { className: "thumb" });
     if (g.gambar) th.style.backgroundImage = 'url("' + g.gambar + '")'; else { th.style.background = warna(g.nama); th.textContent = g.nama[0].toUpperCase(); }
-    const meta = h("div", { className: "meta" }, h("span", { className: "pill", textContent: g.kategori }));
+    const meta = h("div", { className: "meta" }, h("span", { className: "pill", textContent: katTampil(g) }));
     if (g.src === "online") meta.append(h("span", { className: "pill ok", textContent: "☁ Online" }));
     if (g.src === "lokal") meta.append(h("span", { className: "pill", textContent: "📱 Lokal" }));
     if (adaTrailer(g)) meta.append(h("span", { className: "pill tr", textContent: "🎬 Trailer" }));
@@ -272,7 +291,7 @@ async function preview(g) {
     strip.style.display = items.length > 1 ? "flex" : "none";
     strip.replaceChildren(...items.map((it, i) => { const d = h("div", { className: "st" + (i === cur ? " on" : "") + (it.t === "vid" ? " vid" : ""), onclick: () => { sentuh = true; tampil(i); } }); if (it.t === "vid") d.textContent = "▶"; else if (it.t === "img") d.style.backgroundImage = 'url("' + it.src + '")'; else d.textContent = g.nama[0].toUpperCase(); return d; }));
   }
-  const meta = h("div", { className: "meta" }, h("span", { className: "pill", textContent: g.kategori }));
+  const meta = h("div", { className: "meta" }, h("span", { className: "pill", textContent: katTampil(g) }));
   pv.append(media, strip, h("div", { className: "pinfo" }, h("div", { className: "t" }, h("b", { textContent: g.nama }), meta, ...ket(g)), h("div", { className: "acts" }, h("button", { className: "btn sek", textContent: "🎬 Trailer game", onclick: () => main(g, true) }), bt, h("button", { className: "btn", textContent: "▶ Main", onclick: () => main(g) }))));
   tampil(0);
   const tr = await trailerFor(g);
@@ -287,9 +306,9 @@ async function preview(g) {
 }
 function buatTab() {
   const t = $("tabs"); t.replaceChildren();
-  const all = semua(), ks = ["Semua", ...new Set(all.map(g => g.kategori))];
+  const all = semua().filter(g => bagianDari(g) === bag), ks = ["Semua", ...new Set(all.map(katTampil))];
   if (!ks.includes(kat)) kat = "Semua";
-  ks.forEach(k => { const n = k === "Semua" ? all.length : all.filter(g => g.kategori === k).length; t.append(h("div", { className: "tab" + (k === kat ? " on" : ""), onclick: () => { kat = k; buatTab(); render(); } }, k, h("span", { className: "n", textContent: n }))); });
+  ks.forEach(k => { const n = k === "Semua" ? all.length : all.filter(g => katTampil(g) === k).length; t.append(h("div", { className: "tab" + (k === kat ? " on" : ""), onclick: () => { kat = k; buatTab(); render(); } }, k, h("span", { className: "n", textContent: n }))); });
 }
 
 // ambil isi game
@@ -800,27 +819,128 @@ function akun(info) {
 }
 
 // ===== upload game oleh pemain =====
+// ===== terima file apa pun yang isinya bisa dimainkan -> diubah jadi 1 file HTML (server tetap menerima "html") =====
+const RUFFLE_SRC = "https://unpkg.com/@ruffle-rs/ruffle", EJS_DATA = "https://cdn.emulatorjs.org/stable/data/"; // CDN pemutar SWF & emulator ROM
+const ROMS = { nes: ["nes", "NES"], sfc: ["snes", "SNES"], smc: ["snes", "SNES"], gba: ["gba", "GBA"], gb: ["gb", "Game Boy"], gbc: ["gb", "Game Boy"], md: ["segaMD", "Genesis"], gen: ["segaMD", "Genesis"], smd: ["segaMD", "Genesis"], sms: ["segaMS", "Master System"], gg: ["segaGG", "Game Gear"], a26: ["atari2600", "Atari 2600"], pce: ["pce", "PC Engine"] };
+const DOS_JS = "https://js-dos.com/6.22/current/js-dos.js", DOS_WASM = "https://js-dos.com/6.22/current/wdosbox.js"; // pemutar game DOS
+const NATIVE = ["apk", "xapk", "apks", "aab", "ipa", "msi", "dmg", "deb", "rpm", "jar", "appimage", "bat", "sh"];
+const MIME = { html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", wasm: "application/wasm", txt: "text/plain", xml: "application/xml" };
+const eks = n => (n.split(".").pop() || "").toLowerCase();
+const buf2b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+async function bacaZip(file) {
+  const u = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u.buffer), td = new TextDecoder(), out = {};
+  let e = -1; for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("File ZIP rusak atau bukan ZIP");
+  const n = dv.getUint16(e + 10, true); let p = dv.getUint32(e + 16, true);
+  for (let k = 0; k < n; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const fl = dv.getUint16(p + 8, true), met = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+    const nm = td.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (nm.endsWith("/") || nm.startsWith("__MACOSX/")) continue;
+    if (fl & 1) throw new Error("ZIP berpassword tidak didukung");
+    const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + cs);
+    if (met === 0) out[nm] = raw;
+    else if (met === 8) out[nm] = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    else throw new Error("Metode kompresi ZIP tidak didukung");
+  }
+  return out;
+}
+async function zipKeHtml(files) {
+  const names = Object.keys(files), td = new TextDecoder();
+  if (names.some(n => /(^|\/)AndroidManifest\.xml$/.test(n) || /\.(dex|exe)$/i.test(n)) && !names.some(n => /(^|\/)index\.html?$/i.test(n))) throw new Error("Isi ZIP ini aplikasi native (Android/Windows), bukan game web, jadi tidak bisa dijalankan di sini");
+  const idx = names.filter(n => /(^|\/)index\.html?$/i.test(n)).sort((a, b) => a.split("/").length - b.split("/").length)[0];
+  if (!idx) throw new Error("Di dalam ZIP harus ada index.html (game web). Game DOS? Upload lewat tombol 💻 PC");
+  const base = idx.slice(0, idx.length - idx.split("/").pop().length), map = {}, mt = {}, dipakai = new Set();
+  for (const n of names) if (n.startsWith(base)) { map[n.slice(base.length)] = n; mt[n.slice(base.length)] = MIME[eks(n)] || "application/octet-stream"; }
+  const luar = r => /^(data:|blob:|https?:|\/\/|#|javascript:|mailto:)/i.test(r.trim());
+  const norm = (ref, dir) => { ref = ref.split("#")[0].split("?")[0]; try { ref = decodeURIComponent(ref); } catch (e) {} const o = []; for (const s of (ref.startsWith("/") ? ref.slice(1) : dir + ref).split("/")) { if (s === "." || s === "") continue; if (s === "..") o.pop(); else o.push(s); } return o.join("/"); };
+  const uri = k => "data:" + mt[k] + ";base64," + buf2b64(files[map[k]]), txt = k => td.decode(files[map[k]]);
+  const css = (t, dir) => t.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, r) => { if (luar(r)) return m; const k = norm(r, dir); return map[k] ? 'url("' + uri(k) + '")' : m; });
+  const doc = new DOMParser().parseFromString(td.decode(files[idx]), "text/html");
+  doc.querySelectorAll("style").forEach(s => { s.textContent = css(s.textContent, ""); });
+  doc.querySelectorAll('link[rel~="stylesheet"][href]').forEach(l => { const r = l.getAttribute("href"); if (luar(r)) return; const k = norm(r, ""); if (map[k]) { const st = doc.createElement("style"); st.textContent = css(txt(k), k.slice(0, k.lastIndexOf("/") + 1)); l.replaceWith(st); dipakai.add(k); } });
+  doc.querySelectorAll("script[src]").forEach(s => { const r = s.getAttribute("src"); if (luar(r)) return; const k = norm(r, ""); if (map[k]) { s.textContent = txt(k).replace(/<\/script/gi, "<\\/script"); s.removeAttribute("src"); dipakai.add(k); } });
+  doc.querySelectorAll("[src],[href],[poster]").forEach(el => { if (el.tagName === "A") return; for (const a of ["src", "href", "poster"]) { const v = el.getAttribute(a); if (v == null || luar(v)) continue; const k = norm(v, ""); if (map[k]) el.setAttribute(a, uri(k)); } });
+  const F = {}; for (const k in map) if (!dipakai.has(k) && !/\.html?$/i.test(k)) F[k] = buf2b64(files[map[k]]);
+  const shim = '(()=>{const F=' + JSON.stringify(F) + ',M=' + JSON.stringify(mt) + ',C={};' +
+    'const res=u=>{if(typeof u!=="string"||/^(data:|blob:|https?:|\\/\\/)/i.test(u))return null;let r=u.split("#")[0].split("?")[0];try{r=decodeURIComponent(r)}catch(e){}const o=[];for(const s of r.split("/")){if(s===""||s===".")continue;if(s==="..")o.pop();else o.push(s)}const k=o.join("/");if(!(k in F))return null;if(!C[k]){const b=atob(F[k]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);C[k]=URL.createObjectURL(new Blob([a],{type:M[k]||""}))}return C[k]};' +
+    'const of=window.fetch;window.fetch=function(i,o){return of.call(this,(typeof i==="string"&&res(i))||i,o)};' +
+    'const oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){const a=[].slice.call(arguments);a[1]=res(String(u))||u;return oo.apply(this,a)};' +
+    'const pa=(P,p)=>{const d=Object.getOwnPropertyDescriptor(P,p);if(!d||!d.set)return;Object.defineProperty(P,p,{get:d.get,configurable:true,enumerable:d.enumerable,set(v){d.set.call(this,res(v)||v)}})};' +
+    'pa(HTMLImageElement.prototype,"src");pa(HTMLMediaElement.prototype,"src");pa(HTMLSourceElement.prototype,"src");pa(HTMLScriptElement.prototype,"src");pa(HTMLLinkElement.prototype,"href");' +
+    'const sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(n,v){if(/^(src|href)$/i.test(n)&&typeof v==="string")v=res(v)||v;return sa.call(this,n,v)};})();';
+  const sc = doc.createElement("script"); sc.textContent = shim.replace(/<\/script/gi, "<\\/script");
+  if (!doc.head) doc.documentElement.insertBefore(doc.createElement("head"), doc.body);
+  doc.head.insertBefore(sc, doc.head.firstChild);
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
+const bungkus = (judul, isi, tag) => '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + judul + '</title><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}#g{width:100%;height:100%}</style></head><body><' + (tag || "div") + ' id="g"' + (tag === "canvas" ? ' style="image-rendering:pixelated"' : "") + '></' + (tag || "div") + '>' + isi + '</body></html>';
+const dekode = b64 => '<script>const B=atob("' + b64 + '"),U=new Uint8Array(B.length);for(let i=0;i<B.length;i++)U[i]=B.charCodeAt(i);<\/script>';
+const jenisExe = u => { if (u.length < 64 || u[0] !== 77 || u[1] !== 90) return "bukan"; const o = new DataView(u.buffer, u.byteOffset, u.byteLength).getUint32(0x3c, true); if (o > 0 && o + 2 <= u.length && ((u[o] === 80 && u[o + 1] === 69) || (u[o] === 78 && u[o + 1] === 69))) return "win"; return "dos"; }; // PE/NE = program Windows
+const nama83 = s => /^[^.\s]{1,8}(\.[^.\s]{1,3})?$/.test(s);
+async function dosKeHtml(file, ext) {
+  const zip = ext === "zip", files = zip ? await bacaZip(file) : { [file.name]: new Uint8Array(await file.arrayBuffer()) };
+  const cand = Object.keys(files).filter(n => /\.(exe|com|bat)$/i.test(n));
+  if (!cand.length) throw new Error("Tidak ada program DOS (.exe / .com / .bat) di dalam file ini");
+  const dos = cand.filter(n => /\.(com|bat)$/i.test(n) || jenisExe(files[n]) === "dos");
+  if (!dos.length) throw new Error("Ini program Windows (game Steam/PC modern). Browser tidak bisa menjalankannya, hanya game DOS lama yang didukung");
+  const bagus = dos.filter(n => !/(setup|install|unins|config|setsound|readme)/i.test(n.split("/").pop()));
+  const pilih = (bagus.length ? bagus : dos).sort((a, b) => a.split("/").length - b.split("/").length || a.length - b.length)[0];
+  let isi, run;
+  if (zip) {
+    const parts = pilih.split("/"); if (!parts.every(nama83)) throw new Error("Nama folder/file di dalam ZIP harus berformat DOS (maks 8 huruf + ekstensi 3 huruf, mis. GAME/PLAY.EXE). Yang bermasalah: " + pilih);
+    const exe = parts.pop(), args = parts.length ? ["-c", "cd " + parts.join("\\"), "-c", exe] : ["-c", exe];
+    isi = dekode(await bufB64(file)) + '<script>const URLZ=URL.createObjectURL(new Blob([U]));<\/script>'; run = 'fs.extract(URLZ).then(()=>main(' + JSON.stringify(args) + '))';
+  } else { const nm = "GAME." + ext.toUpperCase(); isi = dekode(await bufB64(file)); run = 'fs.createFile("' + nm + '",U);main(["-c","' + nm + '"])'; }
+  return bungkus("Game DOS", isi + '<script src="' + DOS_JS + '"><\/script><script>Dos(document.getElementById("g"),{wdosboxUrl:"' + DOS_WASM + '"}).ready((fs,main)=>{' + run + '});<\/script>', "canvas");
+}
+// periksa isi file; hanya yang benar-benar bisa dimainkan di browser yang lolos. mode: game | emulator | pc. Hasil: { blob (HTML), jenis, kat }
+async function jadikanHtml(file, mode) {
+  mode = mode || "game";
+  const ext = eks(file.name), asc = String.fromCharCode(...new Uint8Array(await file.slice(0, 4).arrayBuffer()));
+  const rom = ROMS[ext], swf = ext === "swf" || /^(FWS|CWS|ZWS)/.test(asc), dosExt = ext === "exe" || ext === "com", zipp = ext === "zip" || asc.startsWith("PK\x03\x04");
+  const jadi = (html, jenis, kat) => ({ blob: new Blob([html], { type: "text/html" }), jenis, kat });
+  if (NATIVE.includes(ext)) throw new Error("File ." + ext + " adalah aplikasi native, tidak bisa dijalankan di dalam Game Center. Yang bisa: HTML, ZIP game web, SWF, ROM emulator, dan game DOS");
+  if (mode === "emulator" && !rom && !swf) throw new Error("Bagian Emulator khusus ROM (.nes .sfc .smc .gba .gb .gbc .md .gen .smd .sms .gg .a26 .pce) dan Flash (.swf). Game HTML/ZIP upload lewat Game Center utama");
+  if (mode === "game" && (rom || swf)) throw new Error("File ini untuk emulator. Upload lewat tombol 🕹️ Emulator");
+  if (mode === "game" && dosExt) throw new Error("Program .exe/.com bukan game web. Game DOS lama upload lewat tombol 💻 PC");
+  if (mode === "pc") {
+    if (rom || swf) throw new Error("File ini untuk emulator. Upload lewat tombol 🕹️ Emulator");
+    if (dosExt) return jadi(await dosKeHtml(file, ext), "DOS", "DOS");
+    if (zipp) { const fl = await bacaZip(file); return Object.keys(fl).some(n => /(^|\/)index\.html?$/i.test(n)) ? jadi(await zipKeHtml(fl), "ZIP game web", "Web") : jadi(await dosKeHtml(file, "zip"), "DOS", "DOS"); }
+  }
+  if (ext === "html" || ext === "htm") {
+    if (!/<(!doctype|html|body|script|canvas)/i.test(await file.slice(0, 2 * 1048576).text())) throw new Error("Isi file ini tidak terlihat seperti game HTML");
+    return { blob: file, jenis: "HTML", kat: "Web" };
+  }
+  if (zipp) return jadi(await zipKeHtml(await bacaZip(file)), "ZIP game web", "Web");
+  if (swf) { if (!/^(FWS|CWS|ZWS)/.test(asc)) throw new Error("File SWF rusak"); return jadi(bungkus("Game Flash", dekode(await bufB64(file)) + '<script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:"auto",unmuteOverlay:"visible",letterbox:"on"};<\/script><script src="' + RUFFLE_SRC + '"><\/script><script>addEventListener("load",()=>{const p=window.RufflePlayer.newest().createPlayer();p.style.cssText="width:100%;height:100%";document.getElementById("g").appendChild(p);p.load({data:U})});<\/script>'), "Flash (SWF)", "Flash"); }
+  if (rom) { if (file.size < 1024) throw new Error("File ROM terlalu kecil, sepertinya rusak"); return jadi(bungkus("Game ROM", dekode(await bufB64(file)) + '<script>EJS_player="#g";EJS_core="' + rom[0] + '";EJS_gameName="game";EJS_gameUrl=URL.createObjectURL(new Blob([U]));EJS_pathtodata="' + EJS_DATA + '";EJS_startOnLoaded=true;<\/script><script src="' + EJS_DATA + 'loader.js"><\/script>'), "ROM " + rom[1], rom[1]); }
+  throw new Error("Format ." + (ext || "?") + " tidak dikenali sebagai game yang bisa dimainkan di bagian ini");
+}
+
 const keBlob = async d => (await fetch(d)).blob();
 function kirimGame() {
+  const B = bag;
   const nama = h("input", { placeholder: "Nama game", maxLength: 40 });
-  const kt = h("input", { placeholder: "mis. Horor, Aksi, Puzzle", maxLength: 20 }), ds = h("input", { placeholder: "Deskripsi singkat (opsional)", maxLength: 140 });
+  const kt = h("input", { placeholder: TEKS[B].kt, maxLength: 20 - (PFX[B] || "").length }), ds = h("input", { placeholder: "Deskripsi singkat (opsional)", maxLength: 140 });
   kt.setAttribute("list", "kats");
-  const dl = h("datalist", { id: "kats" }, ...[...new Set(semua().map(g => g.kategori))].map(k => h("option", { value: k })));
-  const f = h("input", { type: "file", accept: ".html,.htm,text/html" }), im = h("input", { type: "file", accept: "image/*" });
+  const dl = h("datalist", { id: "kats" }, ...[...new Set([...(DEFKAT[B] || []), ...semua().filter(g => bagianDari(g) === B).map(katTampil)])].map(k => h("option", { value: k })));
+  const f = h("input", { type: "file" }), im = h("input", { type: "file", accept: "image/*" });
   const ss = h("input", { type: "file", accept: "image/*", multiple: true }), vf = h("input", { type: "file", accept: "video/*" });
   const msg = h("div"), kirim = h("button", { className: "btn blk", textContent: "🚀 Kirim untuk ditinjau" });
   kirim.onclick = async () => {
     if (!UPLOAD_URL) { flash(msg, "Fitur upload belum diaktifkan oleh pemilik aplikasi", false); return; }
-    if (!nama.value.trim() || !f.files[0]) { flash(msg, "Isi nama game dan pilih file HTML", false); return; }
+    if (!nama.value.trim() || !f.files[0]) { flash(msg, "Isi nama game dan pilih file game", false); return; }
     const done = busyOn(kirim, "Mengirim...");
     try {
-      if (f.files[0].size > 10 * 1048576) throw new Error("File HTML maksimal 10 MB");
+      flash(msg, "Memeriksa file game...", "wait"); const cv = await jadikanHtml(f.files[0], B); if (cv.blob.size > 10 * 1048576) throw new Error("Hasil akhir " + (cv.blob.size / 1048576).toFixed(1) + " MB, melebihi batas 10 MB (ROM/SWF membesar ±33% saat dikemas, jadi file aslinya maks ±7 MB)");
       const v = vf.files[0];
       if (v) { const d = await durasi(v); if (d > 120) throw new Error("Trailer maksimal 2 menit"); if (v.size > 20 * 1048576) throw new Error("Trailer maksimal 20 MB (videomu " + (v.size / 1048576).toFixed(1) + " MB)"); }
       flash(msg, "Mengirim, jangan tutup aplikasi...", "wait");
       const fd = new FormData();
-      fd.append("nama", nama.value.trim()); fd.append("kategori", kt.value.trim()); fd.append("deskripsi", ds.value.trim());
-      fd.append("html", f.files[0], "game.html");
+      fd.append("nama", nama.value.trim()); fd.append("kategori", B === "game" ? kt.value.trim() : PFX[B] + (kt.value.trim() || cv.kat || "Lainnya")); fd.append("deskripsi", ds.value.trim());
+      fd.append("html", cv.blob, "game.html");
       if (im.files[0]) { const k = await kecil(im.files[0]); if (!k) throw new Error("Ikon tidak terbaca"); fd.append("icon", await keBlob(k), "icon.jpg"); }
       const fs = [...ss.files].slice(0, 4);
       for (let i = 0; i < fs.length; i++) fd.append("shot" + i, await keBlob(await besar(fs[i])), "s" + i + ".jpg");
@@ -829,12 +949,34 @@ function kirimGame() {
       modal([h("div", { className: "mh" }, h("h3", { textContent: "Terkirim ✓" })), h("div", { className: "mb" }, note("Gamemu sudah dikirim. Setelah ditinjau admin, game akan muncul untuk semua pemain."), h("button", { className: "btn blk", textContent: "Tutup", onclick: tutup }))]);
     } catch (e) { flash(msg, "Gagal: " + e.message, false); done(); }
   };
-  modal([h("div", { className: "mh" }, h("h3", { textContent: "⬆ Upload gamemu" }), h("div", { className: "sub", textContent: "Ditinjau admin dulu sebelum tampil untuk semua pemain" })),
-    h("div", { className: "mb" }, hint("Tampil sebagai @" + sesi.username + ". Game berupa 1 file HTML. Berjalan di mode terisolasi; progres yang disimpan lewat localStorage tersimpan otomatis di HP pemain."),
+  modal([h("div", { className: "mh" }, h("h3", { textContent: TEKS[B].judul }), h("div", { className: "sub", textContent: "Ditinjau admin dulu sebelum tampil untuk semua pemain" })),
+    h("div", { className: "mb" }, hint("Tampil sebagai @" + sesi.username + ". " + TEKS[B].hint + " Berjalan di mode terisolasi; progres yang disimpan lewat localStorage tersimpan otomatis di HP pemain."),
       lbl("Nama game"), nama, lbl("Kategori"), kt, dl, lbl("Deskripsi"), ds,
-      lbl("File game (.html, maks 10 MB)"), f, lbl("Ikon (opsional)"), im, lbl("Screenshot (opsional, maks 4)"), ss, lbl("Trailer (opsional, maks 2 menit / 20 MB)"), vf,
+      lbl(TEKS[B].label), f, lbl("Ikon (opsional)"), im, lbl("Screenshot (opsional, maks 4)"), ss, lbl("Trailer (opsional, maks 2 menit / 20 MB)"), vf,
       msg, kirim, h("button", { className: "btn sek blk", textContent: "Batal", onclick: tutup }))]);
 }
+document.querySelectorAll(".bag").forEach(b => { b.onclick = () => pilihBagian(bag === b.dataset.b ? "game" : b.dataset.b); }); $("jt").onclick = () => pilihBagian("game");
+// ===== main langsung dari HP (tanpa upload, tanpa batas 10 MB; cocok untuk file besar seperti PS1) =====
+const LOKAL = { chd: "psx", iso: "psx", bin: "psx", img: "psx", pbp: "psx", zip: "psx", "7z": "psx" }; // ekstensi -> inti emulator (PS1 dulu)
+let lokalData = null;
+window.addEventListener("message", e => { const d = e.data; if (!lokalData || !curFrame || e.source !== curFrame.contentWindow || !d || !d.gcsiap) return; e.source.postMessage({ gcrom: lokalData.game, bios: lokalData.bios, core: lokalData.core, nama: lokalData.nama }, "*"); });
+const htmlLokal = () => bungkus("Game lokal", '<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font:14px sans-serif;pointer-events:none;z-index:-1">Memuat emulator...</div><script>addEventListener("message",e=>{const d=e.data;if(!d||!d.gcrom||window.__s)return;window.__s=1;window.EJS_player="#g";window.EJS_core=d.core;window.EJS_gameName=d.nama.replace(/\\.[^.]+$/,"");window.EJS_gameUrl=URL.createObjectURL(d.gcrom);if(d.bios)window.EJS_biosUrl=URL.createObjectURL(d.bios);window.EJS_pathtodata="' + EJS_DATA + '";window.EJS_startOnLoaded=true;const s=document.createElement("script");s.src="' + EJS_DATA + 'loader.js";document.body.append(s)});parent.postMessage({gcsiap:1},"*");<\/script>');
+function mainLokal() {
+  const f = h("input", { type: "file" }), bi = h("input", { type: "file" }), msg = h("div"), go = h("button", { className: "btn blk", textContent: "▶ Mainkan" });
+  go.onclick = async () => {
+    const g = f.files[0]; if (!g) { flash(msg, "Pilih file game dulu", false); return; }
+    const ext = eks(g.name), core = LOKAL[ext];
+    if (ext === "cue") { flash(msg, "File .cue butuh file .bin-nya. Kemas keduanya jadi satu ZIP, atau pilih .chd / .iso", false); return; }
+    if (!core) { flash(msg, "Format ." + (ext || "?") + " belum didukung. Pilih .chd .iso .bin .img .pbp atau .zip/.7z", false); return; }
+    if (g.size < 1048576) { flash(msg, "File terlalu kecil untuk game PS1, sepertinya rusak", false); return; }
+    lokalData = { game: g, bios: bi.files[0] || null, core, nama: g.name };
+    tutup(); await jalankanAman(htmlLokal());
+  };
+  modal([h("div", { className: "mh" }, h("h3", { textContent: "▶ Main dari HP" }), h("div", { className: "sub", textContent: "PlayStation 1 · file tidak diunggah ke mana pun" })),
+    h("div", { className: "mb" }, hint("Pilih file game PS1 yang ada di HP-mu (.chd, .iso, .bin, .img, .pbp, atau .zip berisi .cue + .bin). Dimainkan langsung di HP, tidak dikirim ke server. Mainkan hanya salinan game yang kamu miliki. File besar (di atas ±300 MB) bisa membuat HP kehabisan memori; format .chd paling hemat."),
+      lbl("File game PS1"), f, lbl("File BIOS PS1 (opsional, untuk kompatibilitas lebih baik)"), bi, msg, go, h("button", { className: "btn sek blk", textContent: "Batal", onclick: tutup }))]);
+}
+$("lokal").onclick = mainLokal;
 $("kirim").onclick = () => sesi ? kirimGame() : masuk(kirimGame);
 $("akunb").onclick = () => sesi ? akun() : masuk(akun);
 
