@@ -43,7 +43,8 @@
   "id": "presiden-simulator",
   "nama": "Presiden Simulator",
   "kategori": "Simulasi",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/presiden-simulator.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/presiden-simulator.html",
-  "versi": 1797562570932
+  "versi": 1797562671374
  }
 ]
