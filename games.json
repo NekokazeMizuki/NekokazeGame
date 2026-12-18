@@ -38,5 +38,12 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/zona-karat.html",
   "versi": 1797557548391
+ },
+ {
+  "id": "presiden-simulator",
+  "nama": "Presiden Simulator",
+  "kategori": "Simulasi",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/presiden-simulator.html",
+  "versi": 1797562570932
  }
 ]
