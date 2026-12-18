@@ -143,7 +143,7 @@ body.kt .info b{white-space:normal;font-size:11.5px;line-height:1.2;display:-web
       <div id="status"></div>
     </header>
     <div id="grid"></div>
-    <div id="ver">Game Center v29</div>
+    <div id="ver">Game Center v31</div>
   </section>
 </div>
 <div id="modal"><div id="box"></div></div>
@@ -398,7 +398,7 @@ window.addEventListener("message", e => {
 });
 async function jalankanAman(html, id, autoTr) {
   const snap = id ? ((await kv.get("save:" + id)) || {}) : {};
-  const shim = '<script>(()=>{const m=' + JSON.stringify(snap).replace(/</g, "\\u003c") + ',P=' + (id ? "true" : "false") + ',sv=()=>{if(P)parent.postMessage({gcsave:m},"*")},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s})}catch(e){}})()<\/script>';
+  const shim = '<script>(()=>{const m=' + JSON.stringify(snap).replace(/</g, "\\u003c") + ',P=' + (id ? "true" : "false") + ',sv=()=>{if(P)parent.postMessage({gcsave:m},"*")},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s})}catch(e){}try{Object.defineProperty(window,"indexedDB",{value:undefined})}catch(e){}})()<\/script>';
   const f = h("iframe", { srcdoc: shim + html });
   f.setAttribute("sandbox", "allow-scripts allow-pointer-lock allow-fullscreen allow-forms allow-modals");
   f.setAttribute("allow", "fullscreen; gamepad; autoplay");
@@ -911,8 +911,16 @@ async function namaZip(file) {
 }
 // "1190 - Super Mario Advance 4 - Super Mario Bros 3 (E)(Menace).gba" -> "Super Mario Advance 4 - Super Mario Bros 3"
 const bersihNama = s => { s = String(s).split("/").pop().replace(/\.[A-Za-z0-9]{1,4}$/, "").replace(/^\d+\s*-\s*/, "").replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ""); if (!/\s/.test(s)) s = s.replace(/_+/g, " "); return s.replace(/\s+/g, " ").trim() || "Game"; };
-async function ikonZip(file) { // gambar bernama icon/logo/cover/boxart/poster/thumb/banner di dalam ZIP
-  const pil = (await namaZip(file)).filter(n => /\.(png|jpe?g|webp|gif)$/i.test(n) && /(^|[\/_\-. ])(icon|logo|cover|boxart|poster|thumb(nail)?|banner)/i.test(n)).sort((a, b) => a.split("/").length - b.split("/").length)[0];
+async function ikonZip(file) { // cari gambar ikon di dalam ZIP: rujukan icon/og:image di index.html, lalu nama gambar yang menyiratkan ikon
+  const names = await namaZip(file), gambar = names.filter(n => /\.(png|jpe?g|webp|gif)$/i.test(n)), dalam = n => n.split("/").length;
+  if (!gambar.length) return null;
+  let pil = null;
+  const idx = names.filter(n => /(^|\/)index\.html?$/i.test(n)).sort((a, b) => dalam(a) - dalam(b))[0];
+  if (idx) { try {
+    const t = new TextDecoder().decode((await bacaZip(file, n => n === idx))[idx]), pat = [/<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["']([^"']+)["']/i, /<link[^>]+href=["']([^"']+)["'][^>]*rel=["'][^"']*icon[^"']*["']/i, /<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i];
+    for (const p of pat) { const m = p.exec(t); if (m && !/^(https?:|data:|\/\/)/i.test(m[1])) { const dir = idx.slice(0, idx.length - idx.split("/").pop().length), r = (dir + m[1].replace(/^\.\//, "").split("?")[0]).toLowerCase(); pil = gambar.find(n => n.toLowerCase() === r) || null; if (pil) break; } }
+  } catch (e) {} }
+  if (!pil) for (const re of [/(^|[\/_\-. ])(icon|logo|cover|boxart|poster|favicon|apple-touch-icon)/i, /(title|menu|preview|splash|banner|thumb|screenshot|screen)/i]) { pil = gambar.filter(n => re.test(n)).sort((a, b) => dalam(a) - dalam(b))[0]; if (pil) break; }
   if (!pil) return null;
   const d = (await bacaZip(file, n => n === pil))[pil];
   return d && d.length < 5 * 1048576 ? new Blob([d], { type: MIME[eks(pil)] || "image/png" }) : null;
@@ -920,16 +928,41 @@ async function ikonZip(file) { // gambar bernama icon/logo/cover/boxart/poster/t
 const sanitasi = s => s.replace(/[&*\/:`<>?\\|]/g, "_");
 const kunciJudul = s => bersihNama(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), LISTA = {};
 const wilayah = n => /\(USA/i.test(n) ? 0 : /\(World/i.test(n) ? 1 : /\(Europe/i.test(n) ? 2 : 3;
-async function boxart(sys, raw) { // sampul dari libretro-thumbnails (butuh internet)
-  const base = "https://thumbnails.libretro.com/" + encodeURIComponent(sys) + "/Named_Boxarts/";
-  const ambil = async (url, ms) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(tm); } };
-  const coba = async nm => { try { const r = await ambil(base + encodeURIComponent(nm) + ".png", 6000); if (!r.ok) return null; const b = await r.blob(); return b.type.startsWith("image/") ? await kecil(b) : null; } catch (e) { return null; } };
-  let k = await coba(sanitasi(raw)); if (k) return k;          // 1) nama file sama persis dengan nama standar
-  try {                                                         // 2) cocokkan judulnya (abaikan tag wilayah/scene) lewat daftar file
-    if (!LISTA[sys]) { const r = await ambil(base, 10000); if (!r.ok) return null; const t = await r.text(); LISTA[sys] = [...t.matchAll(/href="([^"]+\.png)"/g)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }); }
-    const key = kunciJudul(raw), cand = LISTA[sys].filter(n => kunciJudul(n) === key).sort((x, y) => wilayah(x) - wilayah(y));
-    if (cand[0]) return await coba(cand[0].replace(/\.png$/i, ""));
+let ikonSumber = "";
+const ambilTO = async (url, ms) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(tm); } };
+async function boxart(sys, raw, folder) { // folder: Named_Boxarts (sampul) | Named_Titles (layar judul) | Named_Snaps (cuplikan layar), dari repo GitHub libretro-thumbnails
+  folder = folder || "Named_Boxarts";
+  const repo = "libretro-thumbnails/" + sys.replace(/ /g, "_");
+  const coba = async nm => { try { const r = await ambilTO("https://raw.githubusercontent.com/" + repo + "/master/" + folder + "/" + encodeURIComponent(nm) + ".png", 8000); if (!r.ok) return null; const b = await r.blob(); return b.type.startsWith("image/") ? await kecil(b) : null; } catch (e) { return null; } };
+  let k = await coba(sanitasi(raw)); if (k) return k;                // 1) nama persis sama dengan nama standar
+  try {                                                               // 2) cocokkan judul (abaikan tag wilayah/scene); lalu 3) kecocokan longgar
+    if (!LISTA[sys]) LISTA[sys] = (async () => { const r = await ambilTO("https://api.github.com/repos/" + repo + "/git/trees/master?recursive=1", 20000); if (!r.ok) return []; const j = await r.json(); return (j.tree || []).map(x => x.path).filter(p => /^Named_(Boxarts|Titles|Snaps)\/[^\/]+\.png$/i.test(p)); })().catch(() => []);
+    const semua = (await LISTA[sys]).filter(p => p.startsWith(folder + "/")).map(p => p.slice(folder.length + 1)), key = kunciJudul(raw), toks = key.split(" ");
+    const nilai = n => { const kn = kunciJudul(n); if (kn === key) return 0; if (key.length >= 8 && (kn.startsWith(key + " ") || key.startsWith(kn + " "))) return 1; const t = kn.split(" "); return t.filter(x => toks.includes(x)).length / Math.max(t.length, toks.length) >= 0.75 ? 2 : 9; };
+    const cand = semua.map(n => [nilai(n), n]).filter(x => x[0] < 9).sort((x, y) => x[0] - y[0] || wilayah(x[1]) - wilayah(y[1]));
+    if (cand[0]) return await coba(cand[0][1].replace(/\.png$/i, ""));
   } catch (e) {}
+  return null;
+}
+async function wikiIkon(nama) { // gambar utama artikel Wikipedia game (cocok untuk game terkenal); judul hasil harus mirip
+  const r = await ambilTO("https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=" + encodeURIComponent(nama + " video game") + "&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=400&format=json&origin=*", 8000);
+  if (!r.ok) return null;
+  const j = await r.json(), hal = Object.values((j.query && j.query.pages) || {}).sort((a, b) => a.index - b.index), toks = kunciJudul(nama).split(" ");
+  for (const p of hal) {
+    if (!p.thumbnail || !p.thumbnail.source) continue;
+    const t = kunciJudul(p.title).split(" ");
+    if (t.filter(x => toks.includes(x)).length / Math.max(t.length, toks.length) < 0.6) continue;
+    const ri = await ambilTO(p.thumbnail.source, 8000); if (!ri.ok) continue;
+    const b = await ri.blob(); if (b.type.startsWith("image/")) { const k = await kecil(b); if (k) return k; }
+  }
+  return null;
+}
+async function ikonHtml(file) { // ikon di HTML: data:, atau alamat https (jika servernya mengizinkan)
+  const t = await file.slice(0, 2 * 1048576).text();
+  const m = [/<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["']([^"']+)["']/i, /<link[^>]+href=["']([^"']+)["'][^>]*rel=["'][^"']*icon[^"']*["']/i, /<meta[^>]+property=["']og:image["'][^>]*content=["']([^"']+)["']/i, /<meta[^>]+name=["']twitter:image["'][^>]*content=["']([^"']+)["']/i].map(p => p.exec(t)).find(x => x);
+  if (!m) return null;
+  if (/^data:image\//i.test(m[1])) return kecil(await keBlob(m[1]));
+  if (/^https?:\/\//i.test(m[1])) { const r = await ambilTO(m[1], 8000); if (r.ok) { const b = await r.blob(); if (b.type.startsWith("image/")) return kecil(b); } }
   return null;
 }
 function ikonBuat(nama, label) { // ikon buatan: gradasi + inisial + label jenis game (selalu berhasil, tanpa internet)
@@ -940,13 +973,17 @@ function ikonBuat(nama, label) { // ikon buatan: gradasi + inisial + label jenis
   x.font = "700 22px sans-serif"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(String(label).slice(0, 18), 128, 214);
   return c.toDataURL("image/jpeg", .9);
 }
-// urutan: gambar ikon di dalam ZIP -> sampul libretro (ROM) -> ikon data: di HTML -> ikon buatan
+// urutan: ZIP -> HTML -> (paralel, berurutan prioritas) sampul / layar judul / cuplikan layar / Wikipedia -> ikon buatan
+const tidur = ms => new Promise(ok => setTimeout(ok, ms));
 async function ikonOtomatis(file, cv, nama, B) {
-  const ext = eks(file.name);
-  try { if (ext === "zip") { const b = await ikonZip(file); if (b) { const k = await kecil(b); if (k) return k; } } } catch (e) {}
-  try { if (cv.sys && cv.raw) { const k = await boxart(cv.sys, cv.raw); if (k) return k; } } catch (e) {}
-  try { if (ext === "html" || ext === "htm") { const m = /<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["'](data:image\/[^"']+)["']/i.exec(await file.slice(0, 2 * 1048576).text()); if (m) { const k = await kecil(await keBlob(m[1])); if (k) return k; } } } catch (e) {}
-  return ikonBuat(nama, cv.kat || (B === "pc" ? "PC" : "Game"));
+  const ext = eks(file.name), jaga = async f => { try { return await f(); } catch (e) { return null; } };
+  for (const [n, f] of [["ZIP", () => ext === "zip" ? ikonZip(file).then(b => b && kecil(b)) : null], ["HTML", () => (ext === "html" || ext === "htm") ? ikonHtml(file) : null]]) { const k = await jaga(f); if (k) { ikonSumber = n; return k; } }
+  const nm = nama || cv.nama || "", net = [];
+  if (cv.sys && cv.raw) for (const [lab, fol] of [["sampul", "Named_Boxarts"], ["layar judul", "Named_Titles"], ["cuplikan layar", "Named_Snaps"]]) net.push([lab, jaga(() => boxart(cv.sys, cv.raw, fol))]);
+  if (cv.sys && nm) net.push(["Wikipedia", jaga(() => wikiIkon(nm))]);
+  const batas = Date.now() + 15000;
+  for (const [n, p] of net) { const k = await Promise.race([p, tidur(Math.max(0, batas - Date.now())).then(() => null)]); if (k) { ikonSumber = n; return k; } }
+  ikonSumber = "buatan"; return ikonBuat(nm || "Game", cv.kat || (B === "pc" ? "PC" : "Game"));
 }
 // periksa isi file; hanya yang benar-benar bisa dimainkan di browser yang lolos. mode: game | emulator | pc. Hasil: { blob (HTML), jenis, kat }
 async function jadikanHtml(file, mode) {
@@ -962,8 +999,9 @@ async function jadikanHtml(file, mode) {
   if (mode === "game" && dosExt) throw new Error("Program .exe/.com bukan game web. Game DOS lama upload lewat tombol 💻 PC");
   if (mode === "pc") {
     if (rom || swf) throw new Error("File ini untuk emulator. Upload lewat tombol 🕹️ Emulator");
-    if (dosExt) return jadi(await dosKeHtml(file, ext), "DOS", "DOS");
-    if (zipp) { const fl = await bacaZip(file); return Object.keys(fl).some(n => /(^|\/)index\.html?$/i.test(n)) ? jadi(await zipKeHtml(fl), "ZIP game web", "Web") : jadi(await dosKeHtml(file, "zip"), "DOS", "DOS"); }
+    const dm = { nama: bersihNama(file.name), raw: file.name.replace(/\.[^.]+$/, "").replace(/_+/g, " "), sys: "DOS" };
+    if (dosExt) return jadi(await dosKeHtml(file, ext), "DOS", "DOS", dm);
+    if (zipp) { const fl = await bacaZip(file); return Object.keys(fl).some(n => /(^|\/)index\.html?$/i.test(n)) ? jadi(await zipKeHtml(fl), "ZIP game web", "Web") : jadi(await dosKeHtml(file, "zip"), "DOS", "DOS", dm); }
   }
   if (ext === "html" || ext === "htm") {
     if (!/<(!doctype|html|body|script|canvas)/i.test(await file.slice(0, 2 * 1048576).text())) throw new Error("Isi file ini tidak terlihat seperti game HTML");
@@ -998,12 +1036,12 @@ function kirimGame() {
       const fd = new FormData();
       fd.append("nama", nama.value.trim()); fd.append("kategori", B === "game" ? kt.value.trim() : PFX[B] + (kt.value.trim() || cv.kat || "Lainnya")); fd.append("deskripsi", ds.value.trim());
       fd.append("html", cv.blob, "game.html");
-      let ik; if (im.files[0]) { ik = await kecil(im.files[0]); if (!ik) throw new Error("Ikon tidak terbaca"); } else { flash(msg, "Mencari ikon game...", "wait"); ik = await ikonOtomatis(f.files[0], cv, nama.value.trim(), B); } if (ik) fd.append("icon", await keBlob(ik), "icon.jpg");
+      let ik; if (im.files[0]) { ik = await kecil(im.files[0]); if (!ik) throw new Error("Ikon tidak terbaca"); ikonSumber = "manual"; } else { flash(msg, "Mencari ikon game...", "wait"); ik = await ikonOtomatis(f.files[0], cv, nama.value.trim(), B); } if (ik) fd.append("icon", await keBlob(ik), "icon.jpg");
       const fs = [...ss.files].slice(0, 4);
       for (let i = 0; i < fs.length; i++) fd.append("shot" + i, await keBlob(await besar(fs[i])), "s" + i + ".jpg");
       if (v) fd.append("trailer", v, v.name);
       await api("/upload", fd);
-      modal([h("div", { className: "mh" }, h("h3", { textContent: "Terkirim ✓" })), h("div", { className: "mb" }, note("Gamemu sudah dikirim. Setelah ditinjau admin, game akan muncul untuk semua pemain."), h("button", { className: "btn blk", textContent: "Tutup", onclick: tutup }))]);
+      modal([h("div", { className: "mh" }, h("h3", { textContent: "Terkirim ✓" })), h("div", { className: "mb" }, note("Gamemu sudah dikirim. Setelah ditinjau admin, game akan muncul untuk semua pemain." + (" Ikon: " + (ikonSumber === "manual" ? "pilihanmu" : ikonSumber === "buatan" ? "buatan otomatis" + (cv.sys ? " (gambar resmi tidak ditemukan, butuh internet / judul tidak cocok)" : "") : "dari " + ikonSumber) + ".")), h("button", { className: "btn blk", textContent: "Tutup", onclick: tutup }))]);
     } catch (e) { flash(msg, "Gagal: " + e.message, false); done(); }
   };
   modal([h("div", { className: "mh" }, h("h3", { textContent: TEKS[B].judul }), h("div", { className: "sub", textContent: "Ditinjau admin dulu sebelum tampil untuk semua pemain" })),
