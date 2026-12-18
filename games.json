@@ -46,5 +46,17 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/presiden-simulator.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/presiden-simulator.html",
   "versi": 1797562671374
+ },
+ {
+  "id": "sonic-advance-3-894430",
+  "nama": "Sonic Advance 3",
+  "kategori": "Emu/GBA",
+  "kreator": "nekokazemizuki",
+  "owner": "nekokazemizuki",
+  "deskripsi": "",
+  "komunitas": true,
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/sonic-advance-3-894430/icon.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/sonic-advance-3-894430/game.html",
+  "versi": 1797565134965
  }
 ]
