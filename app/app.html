@@ -398,7 +398,7 @@ window.addEventListener("message", e => {
 });
 async function jalankanAman(html, id, autoTr) {
   const snap = id ? ((await kv.get("save:" + id)) || {}) : {};
-  const shim = '<script>(()=>{const m=' + JSON.stringify(snap).replace(/</g, "\\u003c") + ',P=' + (id ? "true" : "false") + ',sv=()=>{if(P)parent.postMessage({gcsave:m},"*")},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s})}catch(e){}try{Object.defineProperty(window,"indexedDB",{value:undefined})}catch(e){}})()<\/script>';
+  const shim = '<script>(()=>{const m=' + JSON.stringify(snap).replace(/</g, "\\u003c") + ',P=' + (id ? "true" : "false") + ',sv=()=>{if(P)parent.postMessage({gcsave:m},"*")},s={getItem:k=>k in m?m[k]:null,setItem:(k,v)=>{m[k]=String(v);sv()},removeItem:k=>{delete m[k];sv()},clear:()=>{for(const k in m)delete m[k];sv()},key:i=>Object.keys(m)[i]||null,get length(){return Object.keys(m).length}};try{Object.defineProperty(window,"localStorage",{value:s})}catch(e){}try{Object.defineProperty(window,"indexedDB",{value:undefined})}catch(e){}window.EJS_defaultOptions={mgba_frameskip:"fixed_interval",mgba_frameskip_interval:"1"}})()<\/script>';
   const f = h("iframe", { srcdoc: shim + html });
   f.setAttribute("sandbox", "allow-scripts allow-pointer-lock allow-fullscreen allow-forms allow-modals");
   f.setAttribute("allow", "fullscreen; gamepad; autoplay");
