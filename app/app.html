@@ -121,7 +121,7 @@ h1 small{margin-left:auto;font-size:11px;font-weight:600;color:var(--mu);backgro
 /* ===== tampilan padat ===== */
 body.rk header,body.kt header{padding:8px 12px 2px}body.rk h1,body.kt h1{margin:0 0 6px;font-size:16px}body.rk h1 .logo,body.kt h1 .logo{width:26px;height:26px;font-size:14px;border-radius:8px}
 body.rk #q,body.kt #q{padding:7px 12px 7px 34px;font-size:13px}body.rk .sbox::before,body.kt .sbox::before{left:11px;font-size:12px}
-body.rk #lokal,body.kt #lokal{padding:6px 10px!important;font-size:12px!important}
+body.rk #tips,body.kt #tips,body.rk #lokal,body.kt #lokal{padding:6px 10px!important;font-size:12px!important}
 body.rk #kirim,body.rk #akunb,body.rk #tampilb,body.kt #kirim,body.kt #akunb,body.kt #tampilb{padding:6px 10px!important;font-size:12px!important;margin-top:0}
 body.rk .tabs,body.kt .tabs{margin-top:6px}body.rk .tab,body.kt .tab{padding:4px 10px;font-size:12px}body.rk #status,body.kt #status{margin-top:5px;padding:4px 9px;font-size:11px}
 body.rk #grid,body.kt #grid{padding:6px 12px 8px;gap:6px}body.rk #ver,body.kt #ver{padding:2px 12px 5px}
@@ -138,12 +138,12 @@ body.kt .info b{white-space:normal;font-size:11.5px;line-height:1.2;display:-web
     <header>
       <h1 id="judul"><span class="logo">🎮</span><span id="jt" class="on">Game Center</span><button class="bag" data-b="emulator">🕹️ Emulator</button><button class="bag" data-b="pc">💻 PC</button><small id="cnt"></small></h1>
       <div class="sbox"><input id="q" placeholder="Cari game..." autocomplete="off"></div>
-      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kirim" style="flex:1;padding:9px 12px;font-size:13px">⬆ Upload game buatanmu</button><button class="btn sek" id="lokal" style="display:none;padding:9px 12px;font-size:13px">▶ Dari HP</button><button class="btn sek" id="akunb" style="padding:9px 14px;font-size:13px">👤</button><button class="btn sek" id="tampilb" style="padding:9px 14px;font-size:13px">☰</button></div>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="kirim" style="flex:1;padding:9px 12px;font-size:13px">⬆ Upload game buatanmu</button><button class="btn sek" id="lokal" style="display:none;padding:9px 12px;font-size:13px">▶ Dari HP</button><button class="btn sek" id="tips" style="display:none;padding:9px 12px;font-size:13px">💡 Tips</button><button class="btn sek" id="akunb" style="padding:9px 14px;font-size:13px">👤</button><button class="btn sek" id="tampilb" style="padding:9px 14px;font-size:13px">☰</button></div>
       <div class="tabs" id="tabs"></div>
       <div id="status"></div>
     </header>
     <div id="grid"></div>
-    <div id="ver">Game Center v27</div>
+    <div id="ver">Game Center v29</div>
   </section>
 </div>
 <div id="modal"><div id="box"></div></div>
@@ -233,13 +233,13 @@ const katTampil = g => String(g.kategori || "").replace(/^(Emu|PC)\//, "");
 const DEFKAT = { emulator: ["NES", "SNES", "Game Boy", "GBA", "Genesis", "Master System", "Game Gear", "Atari 2600", "PC Engine", "Flash"], pc: ["DOS", "Web"] };
 const TEKS = {
   game: { judul: "⬆ Upload gamemu", tombol: "⬆ Upload game buatanmu", kosong: "Belum ada game", kt: "mis. Horor, Aksi, Puzzle", label: "File game (HTML / ZIP game web, maks 10 MB)", hint: "Bisa file HTML atau ZIP game web (ada index.html)." },
-  emulator: { judul: "⬆ Upload ROM / game emulator", tombol: "⬆ Upload ROM / SWF", kosong: "Belum ada game emulator. Upload ROM pertamamu! 🕹️", kt: "Konsol (otomatis dari file)", label: "File ROM / SWF (maks ±7 MB)", hint: "Bisa ROM NES, SNES, Game Boy/Color, GBA, Genesis, Master System, Game Gear, Atari 2600, PC Engine, atau Flash (.swf). Upload hanya ROM yang kamu berhak memilikinya." },
-  pc: { judul: "⬆ Upload game PC", tombol: "⬆ Upload game PC", kosong: "Belum ada game PC. Upload game DOS atau game web! 💻", kt: "mis. DOS, Web (otomatis)", label: "File game PC (.zip / .exe DOS / .html, maks ±7 MB)", hint: "Yang bisa dimainkan: game DOS lama (ZIP berisi .exe/.com/.bat, atau satu .exe/.com DOS) dan game web (HTML / ZIP ber-index.html). Game Windows/Steam modern tidak bisa jalan di browser. Nama folder & file di ZIP DOS harus format DOS (maks 8 huruf). Butuh keyboard/mouse." }
+  emulator: { judul: "⬆ Upload ROM / game emulator", tombol: "⬆ Upload ROM / SWF", kosong: "Belum ada game emulator. Upload ROM pertamamu! 🕹️", kt: "Konsol (otomatis dari file)", label: "File ROM / SWF / ZIP berisi ROM (hasil akhir maks 35 MB)", hint: "Bisa ROM NES, SNES, Game Boy/Color, GBA, Genesis, Master System, Game Gear, Atari 2600, PC Engine, atau Flash (.swf). Upload hanya ROM yang kamu berhak memilikinya." },
+  pc: { judul: "⬆ Upload game PC", tombol: "⬆ Upload game PC", kosong: "Belum ada game PC. Upload game DOS atau game web! 💻", kt: "mis. DOS, Web (otomatis)", label: "File game PC (.zip / .exe DOS / .html, hasil akhir maks 10 MB)", hint: "Yang bisa dimainkan: game DOS lama (ZIP berisi .exe/.com/.bat, atau satu .exe/.com DOS) dan game web (HTML / ZIP ber-index.html). Game Windows/Steam modern tidak bisa jalan di browser. Nama folder & file di ZIP DOS harus format DOS (maks 8 huruf). Butuh keyboard/mouse." }
 };
 function pilihBagian(b) {
   bag = b; kat = "Semua"; sel = null;
   document.querySelectorAll(".bag").forEach(x => x.classList.toggle("on", x.dataset.b === b)); $("jt").classList.toggle("on", b === "game");
-  $("kirim").textContent = TEKS[b].tombol; $("lokal").style.display = b === "emulator" ? "" : "none"; buatTab(); render();
+  $("kirim").textContent = TEKS[b].tombol; $("lokal").style.display = b === "emulator" ? "" : "none"; $("tips").style.display = b === "pc" ? "" : "none"; buatTab(); render();
 }
 let sel = null, pvKey = "", pvBlob = null, pvTok = 0;
 function render() {
@@ -821,13 +821,13 @@ function akun(info) {
 // ===== upload game oleh pemain =====
 // ===== terima file apa pun yang isinya bisa dimainkan -> diubah jadi 1 file HTML (server tetap menerima "html") =====
 const RUFFLE_SRC = "https://unpkg.com/@ruffle-rs/ruffle", EJS_DATA = "https://cdn.emulatorjs.org/stable/data/"; // CDN pemutar SWF & emulator ROM
-const ROMS = { nes: ["nes", "NES"], sfc: ["snes", "SNES"], smc: ["snes", "SNES"], gba: ["gba", "GBA"], gb: ["gb", "Game Boy"], gbc: ["gb", "Game Boy"], md: ["segaMD", "Genesis"], gen: ["segaMD", "Genesis"], smd: ["segaMD", "Genesis"], sms: ["segaMS", "Master System"], gg: ["segaGG", "Game Gear"], a26: ["atari2600", "Atari 2600"], pce: ["pce", "PC Engine"] };
+const ROMS = { nes: ["nes", "NES", "Nintendo - Nintendo Entertainment System"], sfc: ["snes", "SNES", "Nintendo - Super Nintendo Entertainment System"], smc: ["snes", "SNES", "Nintendo - Super Nintendo Entertainment System"], gba: ["gba", "GBA", "Nintendo - Game Boy Advance"], gb: ["gb", "Game Boy", "Nintendo - Game Boy"], gbc: ["gb", "Game Boy", "Nintendo - Game Boy Color"], md: ["segaMD", "Genesis", "Sega - Mega Drive - Genesis"], gen: ["segaMD", "Genesis", "Sega - Mega Drive - Genesis"], smd: ["segaMD", "Genesis", "Sega - Mega Drive - Genesis"], sms: ["segaMS", "Master System", "Sega - Master System - Mark III"], gg: ["segaGG", "Game Gear", "Sega - Game Gear"], a26: ["atari2600", "Atari 2600", "Atari - 2600"], pce: ["pce", "PC Engine", "NEC - PC Engine - TurboGrafx 16"] };
 const DOS_JS = "https://js-dos.com/6.22/current/js-dos.js", DOS_WASM = "https://js-dos.com/6.22/current/wdosbox.js"; // pemutar game DOS
 const NATIVE = ["apk", "xapk", "apks", "aab", "ipa", "msi", "dmg", "deb", "rpm", "jar", "appimage", "bat", "sh"];
 const MIME = { html: "text/html", htm: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", json: "application/json", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", svg: "image/svg+xml", mp3: "audio/mpeg", ogg: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4", mp4: "video/mp4", webm: "video/webm", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", wasm: "application/wasm", txt: "text/plain", xml: "application/xml" };
 const eks = n => (n.split(".").pop() || "").toLowerCase();
 const buf2b64 = u8 => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
-async function bacaZip(file) {
+async function bacaZip(file, saring) {
   const u = new Uint8Array(await file.arrayBuffer()), dv = new DataView(u.buffer), td = new TextDecoder(), out = {};
   let e = -1; for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error("File ZIP rusak atau bukan ZIP");
@@ -837,6 +837,7 @@ async function bacaZip(file) {
     const fl = dv.getUint16(p + 8, true), met = dv.getUint16(p + 10, true), cs = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
     const nm = td.decode(u.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
     if (nm.endsWith("/") || nm.startsWith("__MACOSX/")) continue;
+    if (saring && !saring(nm)) continue;
     if (fl & 1) throw new Error("ZIP berpassword tidak didukung");
     const ds = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = u.subarray(ds, ds + cs);
     if (met === 0) out[nm] = raw;
@@ -894,12 +895,67 @@ async function dosKeHtml(file, ext) {
   } else { const nm = "GAME." + ext.toUpperCase(); isi = dekode(await bufB64(file)); run = 'fs.createFile("' + nm + '",U);main(["-c","' + nm + '"])'; }
   return bungkus("Game DOS", isi + '<script src="' + DOS_JS + '"><\/script><script>Dos(document.getElementById("g"),{wdosboxUrl:"' + DOS_WASM + '"}).ready((fs,main)=>{' + run + '});<\/script>', "canvas");
 }
+// daftar nama file di ZIP tanpa mengekstrak (cepat, hemat memori)
+async function namaZip(file) {
+  const t = new Uint8Array(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer()), tv = new DataView(t.buffer);
+  let e = -1; for (let i = t.length - 22; i >= 0; i--) if (tv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error("File ZIP rusak atau bukan ZIP");
+  const n = tv.getUint16(e + 10, true), cdSize = tv.getUint32(e + 12, true), cdOff = tv.getUint32(e + 16, true);
+  const c = new Uint8Array(await file.slice(cdOff, cdOff + cdSize).arrayBuffer()), dv = new DataView(c.buffer), td = new TextDecoder(), out = []; let p = 0;
+  for (let k = 0; k < n && p + 46 <= c.length; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) break;
+    const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), nm = td.decode(c.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+    if (!nm.endsWith("/") && !nm.startsWith("__MACOSX/")) out.push(nm);
+  }
+  return out;
+}
+// "1190 - Super Mario Advance 4 - Super Mario Bros 3 (E)(Menace).gba" -> "Super Mario Advance 4 - Super Mario Bros 3"
+const bersihNama = s => { s = String(s).split("/").pop().replace(/\.[A-Za-z0-9]{1,4}$/, "").replace(/^\d+\s*-\s*/, "").replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ""); if (!/\s/.test(s)) s = s.replace(/_+/g, " "); return s.replace(/\s+/g, " ").trim() || "Game"; };
+async function ikonZip(file) { // gambar bernama icon/logo/cover/boxart/poster/thumb/banner di dalam ZIP
+  const pil = (await namaZip(file)).filter(n => /\.(png|jpe?g|webp|gif)$/i.test(n) && /(^|[\/_\-. ])(icon|logo|cover|boxart|poster|thumb(nail)?|banner)/i.test(n)).sort((a, b) => a.split("/").length - b.split("/").length)[0];
+  if (!pil) return null;
+  const d = (await bacaZip(file, n => n === pil))[pil];
+  return d && d.length < 5 * 1048576 ? new Blob([d], { type: MIME[eks(pil)] || "image/png" }) : null;
+}
+const sanitasi = s => s.replace(/[&*\/:`<>?\\|]/g, "_");
+const kunciJudul = s => bersihNama(s).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(), LISTA = {};
+const wilayah = n => /\(USA/i.test(n) ? 0 : /\(World/i.test(n) ? 1 : /\(Europe/i.test(n) ? 2 : 3;
+async function boxart(sys, raw) { // sampul dari libretro-thumbnails (butuh internet)
+  const base = "https://thumbnails.libretro.com/" + encodeURIComponent(sys) + "/Named_Boxarts/";
+  const ambil = async (url, ms) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms); try { return await fetch(url, { signal: ctl.signal }); } finally { clearTimeout(tm); } };
+  const coba = async nm => { try { const r = await ambil(base + encodeURIComponent(nm) + ".png", 6000); if (!r.ok) return null; const b = await r.blob(); return b.type.startsWith("image/") ? await kecil(b) : null; } catch (e) { return null; } };
+  let k = await coba(sanitasi(raw)); if (k) return k;          // 1) nama file sama persis dengan nama standar
+  try {                                                         // 2) cocokkan judulnya (abaikan tag wilayah/scene) lewat daftar file
+    if (!LISTA[sys]) { const r = await ambil(base, 10000); if (!r.ok) return null; const t = await r.text(); LISTA[sys] = [...t.matchAll(/href="([^"]+\.png)"/g)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }); }
+    const key = kunciJudul(raw), cand = LISTA[sys].filter(n => kunciJudul(n) === key).sort((x, y) => wilayah(x) - wilayah(y));
+    if (cand[0]) return await coba(cand[0].replace(/\.png$/i, ""));
+  } catch (e) {}
+  return null;
+}
+function ikonBuat(nama, label) { // ikon buatan: gradasi + inisial + label jenis game (selalu berhasil, tanpa internet)
+  const c = h("canvas", { width: 256, height: 256 }), x = c.getContext("2d"), hh = Math.abs(Number(hash(nama))) % 360, g = x.createLinearGradient(0, 0, 256, 256);
+  g.addColorStop(0, "hsl(" + hh + " 60% 42%)"); g.addColorStop(1, "hsl(" + ((hh + 45) % 360) + " 65% 24%)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const w = nama.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean), ini = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || "?").slice(0, 2)).toUpperCase();
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 110px sans-serif"; x.fillText(ini, 128, 108);
+  x.font = "700 22px sans-serif"; x.fillStyle = "rgba(255,255,255,.85)"; x.fillText(String(label).slice(0, 18), 128, 214);
+  return c.toDataURL("image/jpeg", .9);
+}
+// urutan: gambar ikon di dalam ZIP -> sampul libretro (ROM) -> ikon data: di HTML -> ikon buatan
+async function ikonOtomatis(file, cv, nama, B) {
+  const ext = eks(file.name);
+  try { if (ext === "zip") { const b = await ikonZip(file); if (b) { const k = await kecil(b); if (k) return k; } } } catch (e) {}
+  try { if (cv.sys && cv.raw) { const k = await boxart(cv.sys, cv.raw); if (k) return k; } } catch (e) {}
+  try { if (ext === "html" || ext === "htm") { const m = /<link[^>]+rel=["'][^"']*icon[^"']*["'][^>]*href=["'](data:image\/[^"']+)["']/i.exec(await file.slice(0, 2 * 1048576).text()); if (m) { const k = await kecil(await keBlob(m[1])); if (k) return k; } } } catch (e) {}
+  return ikonBuat(nama, cv.kat || (B === "pc" ? "PC" : "Game"));
+}
 // periksa isi file; hanya yang benar-benar bisa dimainkan di browser yang lolos. mode: game | emulator | pc. Hasil: { blob (HTML), jenis, kat }
 async function jadikanHtml(file, mode) {
   mode = mode || "game";
   const ext = eks(file.name), asc = String.fromCharCode(...new Uint8Array(await file.slice(0, 4).arrayBuffer()));
-  const rom = ROMS[ext], swf = ext === "swf" || /^(FWS|CWS|ZWS)/.test(asc), dosExt = ext === "exe" || ext === "com", zipp = ext === "zip" || asc.startsWith("PK\x03\x04");
-  const jadi = (html, jenis, kat) => ({ blob: new Blob([html], { type: "text/html" }), jenis, kat });
+  const swf = ext === "swf" || /^(FWS|CWS|ZWS)/.test(asc), dosExt = ext === "exe" || ext === "com", zipp = ext === "zip" || asc.startsWith("PK\x03\x04");
+  let zrom = null; if (zipp) { try { const nn = await namaZip(file); if (!nn.some(n => /(^|\/)index\.html?$/i.test(n))) zrom = nn.find(n => ROMS[eks(n)]) || null; } catch (e) {} }
+  const rom = ROMS[ext] || (zrom ? ROMS[eks(zrom)] : null);
+  const jadi = (html, jenis, kat, ekstra) => Object.assign({ blob: new Blob([html], { type: "text/html" }), jenis, kat }, ekstra);
   if (NATIVE.includes(ext)) throw new Error("File ." + ext + " adalah aplikasi native, tidak bisa dijalankan di dalam Game Center. Yang bisa: HTML, ZIP game web, SWF, ROM emulator, dan game DOS");
   if (mode === "emulator" && !rom && !swf) throw new Error("Bagian Emulator khusus ROM (.nes .sfc .smc .gba .gb .gbc .md .gen .smd .sms .gg .a26 .pce) dan Flash (.swf). Game HTML/ZIP upload lewat Game Center utama");
   if (mode === "game" && (rom || swf)) throw new Error("File ini untuk emulator. Upload lewat tombol 🕹️ Emulator");
@@ -913,9 +969,9 @@ async function jadikanHtml(file, mode) {
     if (!/<(!doctype|html|body|script|canvas)/i.test(await file.slice(0, 2 * 1048576).text())) throw new Error("Isi file ini tidak terlihat seperti game HTML");
     return { blob: file, jenis: "HTML", kat: "Web" };
   }
-  if (zipp) return jadi(await zipKeHtml(await bacaZip(file)), "ZIP game web", "Web");
+  if (zipp && !rom) return jadi(await zipKeHtml(await bacaZip(file)), "ZIP game web", "Web");
   if (swf) { if (!/^(FWS|CWS|ZWS)/.test(asc)) throw new Error("File SWF rusak"); return jadi(bungkus("Game Flash", dekode(await bufB64(file)) + '<script>window.RufflePlayer=window.RufflePlayer||{};window.RufflePlayer.config={autoplay:"auto",unmuteOverlay:"visible",letterbox:"on"};<\/script><script src="' + RUFFLE_SRC + '"><\/script><script>addEventListener("load",()=>{const p=window.RufflePlayer.newest().createPlayer();p.style.cssText="width:100%;height:100%";document.getElementById("g").appendChild(p);p.load({data:U})});<\/script>'), "Flash (SWF)", "Flash"); }
-  if (rom) { if (file.size < 1024) throw new Error("File ROM terlalu kecil, sepertinya rusak"); return jadi(bungkus("Game ROM", dekode(await bufB64(file)) + '<script>EJS_player="#g";EJS_core="' + rom[0] + '";EJS_gameName="game";EJS_gameUrl=URL.createObjectURL(new Blob([U]));EJS_pathtodata="' + EJS_DATA + '";EJS_startOnLoaded=true;<\/script><script src="' + EJS_DATA + 'loader.js"><\/script>'), "ROM " + rom[1], rom[1]); }
+  if (rom) { if (file.size < 1024) throw new Error("File ROM terlalu kecil, sepertinya rusak"); return jadi(bungkus("Game ROM", dekode(await bufB64(file)) + '<script>EJS_player="#g";EJS_core="' + rom[0] + '";EJS_gameName="game";EJS_gameUrl=URL.createObjectURL(new Blob([U]));EJS_pathtodata="' + EJS_DATA + '";EJS_startOnLoaded=true;<\/script><script src="' + EJS_DATA + 'loader.js"><\/script>'), "ROM " + rom[1], rom[1], { nama: bersihNama(zrom || file.name), raw: (zrom || file.name).split("/").pop().replace(/\.[^.]+$/, ""), sys: rom[2] }); }
   throw new Error("Format ." + (ext || "?") + " tidak dikenali sebagai game yang bisa dimainkan di bagian ini");
 }
 
@@ -928,20 +984,21 @@ function kirimGame() {
   const dl = h("datalist", { id: "kats" }, ...[...new Set([...(DEFKAT[B] || []), ...semua().filter(g => bagianDari(g) === B).map(katTampil)])].map(k => h("option", { value: k })));
   const f = h("input", { type: "file" }), im = h("input", { type: "file", accept: "image/*" });
   const ss = h("input", { type: "file", accept: "image/*", multiple: true }), vf = h("input", { type: "file", accept: "video/*" });
+  f.onchange = async () => { const g = f.files[0]; if (!g || nama.value.trim()) return; let n = g.name; if (eks(n) === "zip") { try { const l = await namaZip(g), p = l.find(x => ROMS[eks(x)] || /\.(exe|com)$/i.test(x)); if (p) n = p; } catch (e) {} } nama.value = bersihNama(n).slice(0, 40); };
   const msg = h("div"), kirim = h("button", { className: "btn blk", textContent: "🚀 Kirim untuk ditinjau" });
   kirim.onclick = async () => {
     if (!UPLOAD_URL) { flash(msg, "Fitur upload belum diaktifkan oleh pemilik aplikasi", false); return; }
     if (!nama.value.trim() || !f.files[0]) { flash(msg, "Isi nama game dan pilih file game", false); return; }
     const done = busyOn(kirim, "Mengirim...");
     try {
-      flash(msg, "Memeriksa file game...", "wait"); const cv = await jadikanHtml(f.files[0], B); if (cv.blob.size > 10 * 1048576) throw new Error("Hasil akhir " + (cv.blob.size / 1048576).toFixed(1) + " MB, melebihi batas 10 MB (ROM/SWF membesar ±33% saat dikemas, jadi file aslinya maks ±7 MB)");
+      flash(msg, "Memeriksa file game...", "wait"); const cv = await jadikanHtml(f.files[0], B); const MAKS = B === "emulator" ? 35 : 10; if (cv.blob.size > MAKS * 1048576) throw new Error("Hasil akhir " + (cv.blob.size / 1048576).toFixed(1) + " MB, melebihi batas " + MAKS + " MB (ROM/SWF membesar ±33% saat dikemas" + (B === "emulator" ? ", jadi ROM mentah maks ±26 MB" : "") + "). Tips: kemas ROM dalam ZIP, ukurannya biasanya jauh lebih kecil");
       const v = vf.files[0];
       if (v) { const d = await durasi(v); if (d > 120) throw new Error("Trailer maksimal 2 menit"); if (v.size > 20 * 1048576) throw new Error("Trailer maksimal 20 MB (videomu " + (v.size / 1048576).toFixed(1) + " MB)"); }
       flash(msg, "Mengirim, jangan tutup aplikasi...", "wait");
       const fd = new FormData();
       fd.append("nama", nama.value.trim()); fd.append("kategori", B === "game" ? kt.value.trim() : PFX[B] + (kt.value.trim() || cv.kat || "Lainnya")); fd.append("deskripsi", ds.value.trim());
       fd.append("html", cv.blob, "game.html");
-      if (im.files[0]) { const k = await kecil(im.files[0]); if (!k) throw new Error("Ikon tidak terbaca"); fd.append("icon", await keBlob(k), "icon.jpg"); }
+      let ik; if (im.files[0]) { ik = await kecil(im.files[0]); if (!ik) throw new Error("Ikon tidak terbaca"); } else { flash(msg, "Mencari ikon game...", "wait"); ik = await ikonOtomatis(f.files[0], cv, nama.value.trim(), B); } if (ik) fd.append("icon", await keBlob(ik), "icon.jpg");
       const fs = [...ss.files].slice(0, 4);
       for (let i = 0; i < fs.length; i++) fd.append("shot" + i, await keBlob(await besar(fs[i])), "s" + i + ".jpg");
       if (v) fd.append("trailer", v, v.name);
@@ -952,7 +1009,7 @@ function kirimGame() {
   modal([h("div", { className: "mh" }, h("h3", { textContent: TEKS[B].judul }), h("div", { className: "sub", textContent: "Ditinjau admin dulu sebelum tampil untuk semua pemain" })),
     h("div", { className: "mb" }, hint("Tampil sebagai @" + sesi.username + ". " + TEKS[B].hint + " Berjalan di mode terisolasi; progres yang disimpan lewat localStorage tersimpan otomatis di HP pemain."),
       lbl("Nama game"), nama, lbl("Kategori"), kt, dl, lbl("Deskripsi"), ds,
-      lbl(TEKS[B].label), f, lbl("Ikon (opsional)"), im, lbl("Screenshot (opsional, maks 4)"), ss, lbl("Trailer (opsional, maks 2 menit / 20 MB)"), vf,
+      lbl(TEKS[B].label), f, lbl("Ikon (opsional, kalau kosong dibuat otomatis)"), im, lbl("Screenshot (opsional, maks 4)"), ss, lbl("Trailer (opsional, maks 2 menit / 20 MB)"), vf,
       msg, kirim, h("button", { className: "btn sek blk", textContent: "Batal", onclick: tutup }))]);
 }
 document.querySelectorAll(".bag").forEach(b => { b.onclick = () => pilihBagian(bag === b.dataset.b ? "game" : b.dataset.b); }); $("jt").onclick = () => pilihBagian("game");
@@ -977,6 +1034,21 @@ function mainLokal() {
       lbl("File game PS1"), f, lbl("File BIOS PS1 (opsional, untuk kompatibilitas lebih baik)"), bi, msg, go, h("button", { className: "btn sek blk", textContent: "Batal", onclick: tutup }))]);
 }
 $("lokal").onclick = mainLokal;
+// ===== saran main game PC di Android =====
+function tipsPC() {
+  const T = [
+    ["⌨️ Pakai keyboard & mouse", "Game DOS dan banyak game PC dirancang untuk keyboard. Sambungkan keyboard/mouse Bluetooth atau USB-OTG ke HP, lalu putar HP ke mode landscape. Layar sentuh saja biasanya tidak cukup."],
+    ["🎮 Game DOS lama", "Kemas game dalam ZIP, dengan nama folder dan file berformat DOS (maks 8 huruf, mis. GAME/PLAY.EXE). Pakai file yang bisa langsung dijalankan, bukan installer."],
+    ["🌐 Game web", "Game HTML atau ZIP ber-index.html paling cocok untuk HP, apalagi yang memang dibuat untuk layar sentuh."],
+    ["🪟 Game Windows / Steam", "File .exe Windows modern tidak bisa berjalan di browser, jadi ditolak di sini. Di Android, game seperti itu butuh aplikasi emulator Windows terpisah, misalnya Winlator. Aplikasi seperti itu berat: hanya cocok untuk HP yang kuat, dan tidak semua game jalan."],
+    ["📡 Alternatif untuk game Steam", "Kalau kamu punya game Steam di PC, mainkan lewat streaming dari PC-mu ke HP (misalnya Steam Link). Game tetap jalan di PC, HP hanya jadi layar dan pengontrol."],
+    ["⚡ Biar lebih lancar", "Tutup aplikasi lain, isi baterai atau colok charger, dan pakai jaringan stabil karena pemutar game dimuat dari internet saat pertama kali."]
+  ];
+  modal([h("div", { className: "mh" }, h("h3", { textContent: "💡 Tips main game PC di Android" })),
+    h("div", { className: "mb" }, ...T.map(t => h("div", { style: "margin:10px 0" }, h("b", { textContent: t[0] }), h("div", { style: "font-size:13px;line-height:1.5;margin-top:3px;opacity:.9", textContent: t[1] }))),
+      h("button", { className: "btn sek blk", textContent: "Tutup", onclick: tutup }))]);
+}
+$("tips").onclick = tipsPC;
 $("kirim").onclick = () => sesi ? kirimGame() : masuk(kirimGame);
 $("akunb").onclick = () => sesi ? akun() : masuk(akun);
 
