@@ -94,5 +94,17 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/dm-703c12/icon.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/dm-703c12/game.html",
   "versi": 1797571624937
+ },
+ {
+  "id": "mspac-ed5790",
+  "nama": "MSPAC",
+  "kategori": "PC/DOS",
+  "kreator": "nekokazemizuki",
+  "owner": "nekokazemizuki",
+  "deskripsi": "",
+  "komunitas": true,
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/mspac-ed5790/icon.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/community/mspac-ed5790/game.html",
+  "versi": 1797571627336
  }
 ]
