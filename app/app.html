@@ -143,7 +143,7 @@ body.kt .info b{white-space:normal;font-size:11.5px;line-height:1.2;display:-web
       <div id="status"></div>
     </header>
     <div id="grid"></div>
-    <div id="ver">Game Center v31</div>
+    <div id="ver">Game Center v35</div>
   </section>
 </div>
 <div id="modal"><div id="box"></div></div>
@@ -234,7 +234,7 @@ const DEFKAT = { emulator: ["NES", "SNES", "Game Boy", "GBA", "Genesis", "Master
 const TEKS = {
   game: { judul: "⬆ Upload gamemu", tombol: "⬆ Upload game buatanmu", kosong: "Belum ada game", kt: "mis. Horor, Aksi, Puzzle", label: "File game (HTML / ZIP game web, maks 30 MB)", hint: "Bisa file HTML atau ZIP game web (ada index.html)." },
   emulator: { judul: "⬆ Upload ROM / game emulator", tombol: "⬆ Upload ROM / SWF", kosong: "Belum ada game emulator. Upload ROM pertamamu! 🕹️", kt: "Konsol (otomatis dari file)", label: "File ROM / SWF / ZIP berisi ROM (hasil akhir maks 50 MB)", hint: "Bisa ROM NES, SNES, Game Boy/Color, GBA, Genesis, Master System, Game Gear, Atari 2600, PC Engine, atau Flash (.swf). Upload hanya ROM yang kamu berhak memilikinya." },
-  pc: { judul: "⬆ Upload game PC", tombol: "⬆ Upload game PC", kosong: "Belum ada game PC. Upload game DOS atau game web! 💻", kt: "mis. DOS, Web (otomatis)", label: "File game PC (.zip / .exe DOS / .html, hasil akhir maks 30 MB)", hint: "Yang bisa dimainkan: game DOS lama (ZIP berisi .exe/.com/.bat, atau satu .exe/.com DOS) dan game web (HTML / ZIP ber-index.html). Game Windows/Steam modern tidak bisa jalan di browser. Nama folder & file di ZIP DOS harus format DOS (maks 8 huruf). Butuh keyboard/mouse." }
+  pc: { judul: "⬆ Upload game PC", tombol: "⬆ Upload game PC", kosong: "Belum ada game PC. Upload game DOS atau game web! 💻", kt: "mis. DOS, Web (otomatis)", label: "File game PC (.zip / .exe DOS / .html, hasil akhir maks 50 MB)", hint: "Yang bisa dimainkan: game DOS lama (ZIP berisi .exe/.com/.bat, atau satu .exe/.com DOS) dan game web (HTML / ZIP ber-index.html). Game Windows/Steam modern tidak bisa jalan di browser. Nama folder & file di ZIP DOS harus format DOS (maks 8 huruf). Butuh keyboard/mouse." }
 };
 function pilihBagian(b) {
   bag = b; kat = "Semua"; sel = null;
@@ -1029,7 +1029,7 @@ function kirimGame() {
     if (!nama.value.trim() || !f.files[0]) { flash(msg, "Isi nama game dan pilih file game", false); return; }
     const done = busyOn(kirim, "Mengirim...");
     try {
-      flash(msg, "Memeriksa file game...", "wait"); const cv = await jadikanHtml(f.files[0], B); const MAKS = B === "emulator" ? 50 : 30; if (cv.blob.size > MAKS * 1048576) throw new Error("Hasil akhir " + (cv.blob.size / 1048576).toFixed(1) + " MB, melebihi batas " + MAKS + " MB (ROM/SWF membesar ±33% saat dikemas" + (B === "emulator" ? ", jadi ROM mentah maks ±37 MB" : "") + "). Tips: kemas ROM dalam ZIP, ukurannya biasanya jauh lebih kecil");
+      flash(msg, "Memeriksa file game...", "wait"); const cv = await jadikanHtml(f.files[0], B); const MAKS = B === "game" ? 30 : 50; if (cv.blob.size > MAKS * 1048576) throw new Error("Hasil akhir " + (cv.blob.size / 1048576).toFixed(1) + " MB, melebihi batas " + MAKS + " MB (ROM/SWF membesar ±33% saat dikemas" + (B !== "game" ? ", jadi file mentah maks ±37 MB" : "") + "). Tips: kemas ROM dalam ZIP, ukurannya biasanya jauh lebih kecil");
       const v = vf.files[0];
       if (v) { const d = await durasi(v); if (d > 120) throw new Error("Trailer maksimal 2 menit"); if (v.size > 20 * 1048576) throw new Error("Trailer maksimal 20 MB (videomu " + (v.size / 1048576).toFixed(1) + " MB)"); }
       flash(msg, "Mengirim, jangan tutup aplikasi...", "wait");
