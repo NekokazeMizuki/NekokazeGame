@@ -114,5 +114,13 @@
   "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/juragan-sawit-simulator.jpg",
   "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/juragan-sawit-simulator.html",
   "versi": 1797602174335
+ },
+ {
+  "id": "gaspol-nusantara",
+  "nama": "Gaspol Nusantara",
+  "kategori": "Racing",
+  "gambar": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/gaspol-nusantara.jpg",
+  "url": "https://raw.githubusercontent.com/NekokazeMizuki/NekokazeGame/main/games/gaspol-nusantara.html",
+  "versi": 1797721350788
  }
 ]
