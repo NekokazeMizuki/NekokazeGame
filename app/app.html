@@ -1249,6 +1249,20 @@ kunci(); document.addEventListener("click", kunci, { once: true });
 #fpH{display:flex;align-items:center;gap:6px;padding:3px 6px;background:#222;touch-action:none}#fpH span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fpH button{background:#444;color:#fff;border:0;border-radius:8px;padding:4px 10px}
 #fp.dok #fpH{display:none}#fp.apung{right:10px;top:40px;width:240px;height:165px;box-shadow:0 4px 18px #000a}#fp.lagu{right:10px;top:40px;width:220px}#fp.lagu #fpM{display:none}
 #jt{font-size:.8em}</style>
+<style>
+#md.top,#md .top b{flex:none}#md .top b{font-size:17px}#mdS{flex:1;display:flex;min-width:0;max-width:460px;margin:0 auto}
+#md #mdS input{flex:1;min-width:0;border:1px solid #333;background:#121212;border-radius:20px 0 0 20px;padding:7px 14px}#md #mdS button{border-radius:0 20px 20px 0;padding:7px 14px}
+#md .top button{padding:7px 10px;font-size:12px}#mdN button{flex-direction:column;align-items:center;gap:3px}#mdN small{font:10px sans-serif}#mdN svg{width:22px;height:22px}
+#md .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr))}#md .grid .th{margin:0}
+#mdB.tonton{display:flex;gap:12px;overflow:hidden}#mdB .utama{flex:2;min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#md #mdB .utama .slot{flex:1;height:auto;min-height:0;border-radius:12px}#md .utama .info{flex-wrap:wrap}#md .utama .jd{flex-basis:100%}#md .utama .info button{padding:6px 12px}#md .utama>p{margin:0;max-height:2.6em;overflow:auto}
+#mdB .samping{flex:1;min-width:0;overflow:auto}#md .samping .meta .pp{display:none}#md .samping .meta p{font-size:12px}
+@media(orientation:landscape){#md.on{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}#mdH{grid-column:1/-1;padding-bottom:6px}#mdN{grid-area:2/1;flex-direction:column;border:0;overflow:auto}#mdN button{flex:none;padding:8px 0}#mdB{grid-area:2/2}}
+@media(orientation:portrait){#mdS{order:5}#mdB.tonton{flex-direction:column;overflow:auto}#mdB .utama{flex:none}#md #mdB .utama .slot{flex:none;height:56vw}#mdB .samping{flex:none;overflow:visible}#mdH{flex-wrap:wrap}}
+</style>
+<style>#mdB:has(>.sh){display:flex;flex-direction:column;overflow:hidden;padding:4px}#md #mdB .sh{flex:1;height:auto;min-height:0}#md .sh>p,#mdB>p{margin:4px;text-align:center;font-size:12px}
+#md .sh>.sv{display:flex;justify-content:center;gap:12px;height:100%}#md .sh .layar{height:100%;aspect-ratio:9/16;min-width:200px;background:#000;border-radius:14px;overflow:hidden}#md .sh .layar iframe,#md .sh .layar video{width:100%;height:100%;object-fit:contain}
+#md .sh .ket{width:150px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:13px;overflow:hidden}#md .sh .ket p{position:static;margin:0;max-height:5em;overflow:hidden;text-shadow:none}</style>
 <div id="md"><div class="top" id="mdH"><button id="mdX">← Game</button><b><i>▶</i>GC Tube</b><button id="mdYT" class="merah">YouTube asli</button></div><div id="mdB"></div><div id="mdN"></div></div>
 <script>(()=>{const md=document.getElementById("md"),B=document.getElementById("mdB"),N=document.getElementById("mdN");let tab="beranda",urls=[],obs;
 let db,mem=null,urut=0;
@@ -1262,7 +1276,7 @@ const audio=x=>x.file&&x.file.type.startsWith("audio");
 let P={nama:"Kamu",bio:"",pp:"",kunci:"",sub:[]};try{P=Object.assign(P,JSON.parse(localStorage.getItem("gcProfil")||"{}"))}catch(e){}
 const simpan=()=>{try{localStorage.setItem("gcProfil",JSON.stringify(P))}catch(e){}};
 const nama=()=>P.nama||"Kamu",kanal=x=>x.kanal||(x.yt?"YouTube":nama());
-const foto=n=>{const a=E("span",{className:"pp",textContent:n[0].toUpperCase()});if(n===nama()&&P.pp){a.textContent="";a.style.backgroundImage="url("+P.pp+")"}return a};
+const foto=(n,u)=>{const a=E("span",{className:"pp",textContent:n[0].toUpperCase()});if(u){a.textContent="";a.style.backgroundImage="url('"+u+"')"}if(n===nama()&&P.pp){a.textContent="";a.style.backgroundImage="url("+P.pp+")"}return a};
 const tSub=n=>{const b=tombol("",()=>{P.sub=P.sub.includes(n)?P.sub.filter(x=>x!==n):[...P.sub,n];simpan();tulis()}),tulis=()=>{const y=P.sub.includes(n);b.textContent=y?"Disubscribe ✓":"Subscribe";b.className=y?"":"merah"};tulis();return b};
 const kecil=(src,w,h)=>new Promise(ok=>{const u=URL.createObjectURL(src),g=new Image();g.onload=()=>{const c=E("canvas",{width:w,height:h}),k=Math.max(w/g.width,h/g.height);c.getContext("2d").drawImage(g,(w-g.width*k)/2,(h-g.height*k)/2,g.width*k,g.height*k);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.8))};g.onerror=()=>ok("");g.src=u});
 const idYt=t=>(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/.exec(t)||[])[1];
@@ -1270,7 +1284,14 @@ const BAWAAN=[["aqz-KE-bpKQ","Big Buck Bunny"],["eRsGyueVLvQ","Sintel"],["R6MlUc
 const PEMUTAR="https://nekokazemizuki.github.io/NekokazeGame/player.html";let lewatWeb=false;fetch(PEMUTAR).then(r=>{lewatWeb=r.ok}).catch(()=>{});
 const srcYt=id=>lewatWeb?PEMUTAR+"?v="+id:"https://www.youtube.com/embed/"+id+"?autoplay=1&playsinline=1";
 async function infoYt(id){try{const d=await(await fetch("https://noembed.com/embed?url=https://youtu.be/"+id)).json();return{nama:d.title,kanal:d.author_name}}catch(e){return{}}}
-async function api(q){const r=await fetch("https://www.googleapis.com/youtube/v3/"+(q?"search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(q):"videos?part=snippet&chart=mostPopular&regionCode=ID")+"&maxResults=20&key="+encodeURIComponent(kunciYt()));if(!r.ok)throw 0;return(await r.json()).items.map(v=>{const t=document.createElement("textarea");t.innerHTML=v.snippet.title;return{yt:v.id.videoId||v.id,nama:t.value,kanal:v.snippet.channelTitle,bawaan:true}})}
+const PP={},GAME=["minecraft","mobile legends","roblox","free fire","pubg mobile","genshin impact"];
+async function isiPP(h){const ids=[...new Set(h.map(x=>x.cid).filter(c=>c&&!(c in PP)))];try{for(let i=0;i<ids.length;i+=50){const r=await fetch("https://www.googleapis.com/youtube/v3/channels?part=snippet&maxResults=50&id="+ids.slice(i,i+50).join(",")+"&key="+encodeURIComponent(kunciYt()));if(!r.ok)break;for(const c of(await r.json()).items||[])PP[c.id]=c.snippet.thumbnails.default.url}}catch(e){}h.forEach(x=>x.pp=PP[x.cid])}
+const topik=t=>GAME.find(g=>t.toLowerCase().includes(g))||(/\b(mlbb|ml)\b/i.test(t)?"mobile legends":"");
+const catat=x=>{const g=topik(x.nama+" "+kanal(x));if(g){P.suka=P.suka||{};P.suka[g]=(P.suka[g]||0)+1;simpan()}};
+const favorit=()=>Object.entries(P.suka||{}).sort((a,b)=>b[1]-a[1]).map(a=>a[0])[0];
+const acakGame=()=>{const a=GAME.flatMap(g=>Array(1+Math.min(20,(P.suka||{})[g]||0)).fill(g));return a[Math.random()*a.length|0]};
+let giliran=0;const sumberFav={};
+async function api(q,extra=""){const r=await fetch("https://www.googleapis.com/youtube/v3/"+(q?"search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(q):"videos?part=snippet&chart=mostPopular&regionCode=ID")+extra+"&maxResults=20&key="+encodeURIComponent(kunciYt()));if(!r.ok)throw 0;const h=(await r.json()).items.map(v=>{const t=document.createElement("textarea");t.innerHTML=v.snippet.title;return{yt:v.id.videoId||v.id,nama:t.value,kanal:v.snippet.channelTitle,cid:v.snippet.channelId,bawaan:true}});await isiPP(h);return h}
 const kunciYt=()=>P.kunci||window.GC_KEY||"";
 async function acak(){const u="https://www.googleapis.com/youtube/v3/",k="&regionCode=ID&maxResults=50&key="+encodeURIComponent(kunciYt()),pilihan=a=>a[Math.random()*a.length|0];
 const ambil=async q=>{const r=await fetch(u+q+k);if(!r.ok)throw 0;return(await r.json()).items||[]};
@@ -1279,14 +1300,18 @@ let a=[];if(Math.random()<.3)a=await ambil("search?part=snippet&type=video&video
 a=a.concat(...await Promise.all(["10","20",pilihan(["1","23","24"]),""].map(populer)));
 const ada=new Map;for(const v of a){const id=v.id.videoId||v.id;if(!ada.has(id)){const t=document.createElement("textarea");t.innerHTML=v.snippet.title;ada.set(id,{yt:id,nama:t.value,kanal:v.snippet.channelTitle,bawaan:true})}}
 const h=[...ada.values()];for(let i=h.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[h[i],h[j]]=[h[j],h[i]]}if(!h.length)throw 0;return h.slice(0,35)}
-const bersih=()=>{if(obs)obs.disconnect();B.classList.remove("belah");slot=null;B.textContent="";urls.forEach(URL.revokeObjectURL);urls=[]};
+const umpan=[],adaId=new Set,SUMBER=[...["","10","20","24","23","1","17","22","25","26","28"].map(c=>({c})),...["roblox indonesia","free fire","pubg mobile","genshin impact","indonesia","lagu indonesia","minecraft indonesia","mobile legends","anime","komedi","kuliner","berita","olahraga","teknologi"].map(q=>({q}))];
+async function halaman(){while(SUMBER.length&&umpan.length<10000){const g=favorit();let f=g&&giliran++%2===0?sumberFav[g]=sumberFav[g]||{q:g}:null;if(f&&f.habis)f=null;const a=f||SUMBER[0],buang=()=>{if(f)f.habis=true;else SUMBER.shift()},r=await fetch("https://www.googleapis.com/youtube/v3/"+(a.q?"search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(a.q):"videos?part=snippet&chart=mostPopular"+(a.c?"&videoCategoryId="+a.c:""))+"&regionCode=ID&maxResults=50"+(a.t?"&pageToken="+a.t:"")+"&key="+encodeURIComponent(kunciYt()));
+if(!r.ok){if(!a.q&&(r.status===400||r.status===404)){buang();continue}throw 0}const d=await r.json();if(d.nextPageToken)a.t=d.nextPageToken;else buang();
+const baru=[];for(const v of d.items||[]){const id=v.id.videoId||v.id;if(adaId.has(id)||umpan.length>=10000)continue;adaId.add(id);const t=document.createElement("textarea");t.innerHTML=v.snippet.title;const x={yt:id,nama:t.value,kanal:v.snippet.channelTitle,cid:v.snippet.channelId,bawaan:true};umpan.push(x);baru.push(x)}if(baru.length){await isiPP(baru);return baru}}return[]}
+const bersih=()=>{B.onscroll=null;if(obs)obs.disconnect();B.classList.remove("tonton");slot=null;B.textContent="";urls.forEach(URL.revokeObjectURL);urls=[]};
 const thumbUrl=x=>x.thumb?x.thumb:x.yt?"https://i.ytimg.com/vi/"+x.yt+"/hqdefault.jpg":"";
 const kunciX=x=>String(x.yt||x.url||x.id);
 let slot=null,main=null;
 const fpJ=E("span"),fpM=E("div",{id:"fpM"}),fpH=E("div",{id:"fpH"},fpJ),fp=E("div",{id:"fp",hidden:true},fpH,fpM);
 const stop=()=>{fpM.textContent="";fp.hidden=true;if(main&&main.u)URL.revokeObjectURL(main.u);main=null};
-fpH.append(tombol("⤢",()=>{md.classList.add("on");buka("beranda",main&&main.x)}),tombol("✕",stop));document.body.append(fp);
-function putar(x){stop();const u=x.yt||x.url?"":URL.createObjectURL(x.file);main={x,u,k:kunciX(x)};
+fpH.append(tombol("⤢",()=>{md.classList.add("on");tonton(main.x,true)}),tombol("✕",stop));document.body.append(fp);
+function putar(x){stop();catat(x);const u=x.yt||x.url?"":URL.createObjectURL(x.file);main={x,u,k:kunciX(x)};
 const p=x.yt?E("iframe",{allow:"autoplay; encrypted-media; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",src:srcYt(x.yt)}):E(audio(x)?"audio":"video",{src:x.url||u,controls:true,autoplay:true,playsInline:true});
 fpM.append(p);fpJ.textContent=(audio(x)?"🎵 ":"")+x.nama;fp.hidden=false;atur()}
 let geser=null;
@@ -1294,34 +1319,40 @@ function atur(){if(!main)return;const d=md.classList.contains("on")&&slot&&slot.
 fp.className=d?"dok":audio(main.x)?"lagu":"apung";
 if(d){const r=slot.getBoundingClientRect();Object.assign(fp.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"})}
 else{Object.assign(fp.style,{width:"",height:"",left:geser?geser[0]+"px":"",top:geser?geser[1]+"px":""})}}
-const kotak=()=>{let e=document.getElementById("judul");while(e.parentElement&&e.parentElement.getBoundingClientRect().width<innerWidth*.7)e=e.parentElement;md.style.left=md.classList.contains("on")&&innerWidth>innerHeight&&e.getBoundingClientRect().width<innerWidth*.7?e.getBoundingClientRect().right+"px":"0"};
+const kotak=()=>{let e=document.getElementById("judul");while(e.parentElement&&e.parentElement.getBoundingClientRect().width<innerWidth*.7)e=e.parentElement;md.style.left="0"};
 setInterval(()=>{kotak();atur()},250);addEventListener("resize",()=>{geser=null;atur()});
 fpH.onpointerdown=e=>{if(e.target.tagName==="BUTTON")return;const r=fp.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top;fpH.setPointerCapture(e.pointerId);
 fpH.onpointermove=v=>{geser=[Math.max(0,Math.min(innerWidth-r.width,v.clientX-dx)),Math.max(0,Math.min(innerHeight-r.height,v.clientY-dy))];atur()};fpH.onpointerup=()=>fpH.onpointermove=null};
 function pratinjau(x,pane){const k=kanal(x),g=thumbUrl(x);slot=E("div",{className:"slot",textContent:g?"":audio(x)?"🎵":"🎬",onclick:()=>putar(x)});slot.dataset.k=kunciX(x);if(g)slot.style.backgroundImage="url('"+g+"')";
-pane.textContent="";pane.append(slot,E("div",{className:"info"},E("div",{className:"jd"},E("h3",{textContent:x.nama}),E("small",{textContent:k+(audio(x)?" · Musik":" · Video")})),tSub(k),E("button",{className:"main",textContent:"▶ Putar",onclick:()=>putar(x)})),E("p",{textContent:x.ket||""}));atur()}
-function belah(atas,daftar,awal){const pane=E("div",{className:"kanan"}),g=E("div",{className:"list"});
-const isi=(h,dulu)=>{g.textContent="";g.append(...h.map(x=>{const c=kartu(x),pilih=()=>{[...g.children].forEach(n=>n.classList.toggle("sel",n===c));pratinjau(x,pane)};c.querySelector(".th").onclick=c.querySelector(".meta").onclick=pilih;c.pilih=pilih;c.k=kunciX(x);return c}));
-if(!h.length){pane.textContent="";g.append(E("p",{textContent:"Belum ada video. Tekan + untuk upload, atau 🔍 untuk YouTube."}));return}
-const n=dulu||main&&main.x;([...g.children].find(c=>n&&c.k===kunciX(n))||g.firstChild).pilih()};
-B.classList.add("belah");B.append(E("div",{className:"kiri"},...atas,g),pane);return isi}
-function tonton(x){bersih();belah([tombol("← Kembali",()=>buka(tab))],0)([x],x);putar(x)}
+pane.textContent="";pane.append(slot,E("div",{className:"info"},foto(k,x.pp),E("div",{className:"jd"},E("h3",{textContent:x.nama}),E("small",{textContent:k+(audio(x)?" · Musik":" · Video")})),tSub(k),E("button",{className:"main",textContent:"▶ Putar",onclick:()=>putar(x)})),E("p",{textContent:x.ket||""}));atur()}
+let antrian=[];
+function belah(atas){const g=E("div",{className:"grid"});B.append(...atas,g);
+return h=>{antrian=h;g.textContent="";g.append(...h.map(x=>kartu(x)));if(!h.length)g.append(E("p",{textContent:"Belum ada video. Tekan Upload, atau cari di YouTube."}))}}
+function tonton(x,lanjut){bersih();B.classList.add("tonton");const u=E("div",{className:"utama"}),lain=(antrian.length?antrian:BAWAAN).filter(v=>kunciX(v)!==kunciX(x));
+B.append(u,E("div",{className:"samping list"},tombol("← Beranda",()=>buka("beranda")),...lain.map(v=>kartu(v))));pratinjau(x,u);if(!lanjut)putar(x);atur()}
 function kartu(x,hapus){const th=E("div",{className:"th",textContent:x.yt||x.thumb?"":audio(x)?"🎵":"🎬"});const g=x.thumb?x.thumb:x.yt?"https://i.ytimg.com/vi/"+x.yt+"/mqdefault.jpg":"";if(g)th.style.backgroundImage="url('"+g+"')";th.onclick=()=>tonton(x);
-const c=E("div",{className:"vk"},th,E("div",{className:"meta"},foto(kanal(x)),E("p",{textContent:x.nama},E("small",{textContent:kanal(x)+(audio(x)?" · Musik":" · Video")}))));c.querySelector(".meta").onclick=th.onclick;if(hapus&&!x.bawaan){const h=tombol("🗑 Hapus",async()=>{if(h.dataset.y){await tx("readwrite",s=>s.delete(x.id));buka(tab)}else{h.dataset.y=1;h.textContent="Yakin hapus?"}});c.append(h)}return c}
+const c=E("div",{className:"vk"},th,E("div",{className:"meta"},foto(kanal(x),x.pp),E("p",{textContent:x.nama},E("small",{textContent:kanal(x)+(audio(x)?" · Musik":" · Video")}))));c.querySelector(".meta").onclick=th.onclick;if(hapus&&!x.bawaan){const h=tombol("🗑 Hapus",async()=>{if(h.dataset.y){await tx("readwrite",s=>s.delete(x.id));buka(tab)}else{h.dataset.y=1;h.textContent="Yakin hapus?"}});c.append(h)}return c}
 async function info(file){if(file.type.startsWith("audio"))return{};return new Promise(ok=>{const v=E("video",{muted:true,preload:"auto",playsInline:true}),u=URL.createObjectURL(file);let h={},done=()=>{URL.revokeObjectURL(u);ok(h)};setTimeout(done,6000);
 v.onerror=done;v.onloadedmetadata=()=>{h.short=v.videoHeight>v.videoWidth&&v.duration<=180;v.currentTime=Math.min(1,v.duration/2)};v.onseeked=()=>{const c=E("canvas",{width:320,height:180}),k=Math.max(320/v.videoWidth,180/v.videoHeight),w=v.videoWidth*k,t=v.videoHeight*k;c.getContext("2d").drawImage(v,(320-w)/2,(180-t)/2,w,t);h.thumb=c.toDataURL("image/jpeg",.7);done()};v.src=u})}
 async function yt(t){if(!t)return;const id=idYt(t);if(id){tonton({yt:id,nama:"Video YouTube",...await infoYt(id)});return}
 if(!kunciYt()){alert("Buat cari judul di dalam aplikasi, isi API key YouTube di menu Akun. Atau tempel link videonya.");return}
 try{const h=await api(t);bersih();belah([tombol("← Kembali",()=>buka(tab))])(h)}catch(e){alert("Pencarian gagal. Cek internet atau API key.")}}
 async function buka(t,fokus){tab=t;if(t==="shorts")stop();bersih();await 0;[...N.children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));const l=(await tx("readonly",s=>s.getAll())).reverse();if(tab!==t)return;bersih();
-if(t==="beranda"){const i=E("input",{type:"text",placeholder:"Cari atau tempel link YouTube",onkeydown:e=>{if(e.key==="Enter")yt(i.value.trim())}}),cari=E("div",{className:"row",hidden:true},i,tombol("Cari",()=>yt(i.value.trim())));cari.style.display="none";
-const top=E("div",{className:"row"},tombol("🔍 Cari YouTube",()=>{cari.style.display=cari.style.display==="none"?"flex":"none";i.focus()}));
-const semua=[...l,...BAWAAN];let isi;const ch=E("div",{className:"chips"});const saring={Beranda:x=>!x.short,Musik:audio,Video:x=>x.file&&!audio(x),YouTube:x=>x.yt,Subscription:x=>P.sub.includes(kanal(x))};
+if(t==="beranda"){const semua=[...l,...BAWAAN];let isi;const ch=E("div",{className:"chips"});const saring={Beranda:x=>!x.short,Musik:audio,Video:x=>x.file&&!audio(x),YouTube:x=>x.yt,Subscription:x=>P.sub.includes(kanal(x))};
 const pilih=n=>{isi(semua.filter(saring[n]),fokus);[...ch.children].forEach(c=>c.classList.toggle("on",c.textContent===n))};
-for(const n in saring)ch.append(tombol(n,()=>pilih(n)));isi=belah([top,cari,ch]);if(mem)B.append(E("p",{textContent:"Di pratinjau ini video tidak bisa disimpan permanen. Pasang jadi APK atau buka di browser."}));pilih("Beranda");const info=E("small",{});ch.before(info);if(kunciYt()){info.textContent="Memuat video acak...";acak().then(h=>{if(tab==="beranda"&&ch.isConnected){semua.length=l.length;semua.push(...h);info.remove();pilih("Beranda")}}).catch(()=>{info.textContent="Video acak gagal dimuat. Cek internet atau API key."})}else info.textContent="Isi API key YouTube di menu Akun untuk video acak."}
-else if(t==="shorts"){const sh=E("div",{className:"sh"});obs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.6});
-for(const x of l.filter(x=>x.short&&(x.file||x.url))){const v=E("video",{src:x.url||U(x.file),loop:true,playsInline:true,preload:"metadata"});v.onclick=()=>v.paused?v.play():v.pause();sh.append(E("div",{},v,E("p",{textContent:"@"+kanal(x)+" · "+x.nama})));obs.observe(v)}
-B.append(sh.children.length?sh:E("p",{textContent:"Belum ada Shorts. Upload video berdiri (maks. 3 menit)."}))}
+for(const n in saring)ch.append(tombol(n,()=>pilih(n)));isi=belah([ch]);if(mem)B.append(E("p",{textContent:"Di pratinjau ini video tidak bisa disimpan permanen. Pasang jadi APK atau buka di browser."}));pilih("Beranda");const info=E("small",{});ch.before(info);if(kunciYt()){let sibuk=false;
+const lanjut=async()=>{if(sibuk)return;sibuk=true;info.textContent="Memuat video...";try{await muat();info.textContent=""}catch(e){info.textContent="Gagal memuat (cek internet, API key, atau kuota harian). Geser lagi untuk coba ulang."}sibuk=false};
+const tampilkan=baru=>{if(tab!=="beranda"||!ch.isConnected)return;semua.push(...baru);const n=ch.querySelector(".on").textContent,cocok=baru.filter(saring[n]),g=B.querySelector(".grid");if(cocok.length){if(!g.querySelector(".vk"))g.textContent="";antrian.push(...cocok);g.append(...cocok.map(x=>kartu(x)))}};
+const muat=async()=>tampilkan(await halaman());
+tampilkan(umpan.slice());B.onscroll=()=>{if(B.scrollTop+B.clientHeight>B.scrollHeight-600)lanjut()};if(!umpan.length)lanjut()}else info.textContent="Isi API key YouTube di menu Akun supaya video YouTube muncul."}
+else if(t==="shorts"){const sh=E("div",{className:"sh"}),st=E("p",{textContent:"Memuat Shorts..."});B.append(sh,st);
+obs=new IntersectionObserver(es=>es.forEach(e=>{const d=e.target,x=d.x,k=d.firstChild;if(e.intersectionRatio>=.6){if(x.yt){if(!k.firstChild)catat(x),k.append(E("iframe",{allow:"autoplay; encrypted-media; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",src:srcYt(x.yt)}))}else k.firstChild.play().catch(()=>{})}else if(x.yt)k.textContent="";else k.firstChild.pause()}),{root:sh,threshold:[0,.6]});
+const geser=n=>sh.scrollBy({top:n*sh.clientHeight,behavior:"smooth"});
+const tambah=x=>{const k=E("div",{className:"layar"});if(!x.yt){const v=E("video",{src:x.url||U(x.file),loop:true,playsInline:true,preload:"metadata"});v.onclick=()=>v.paused?v.play():v.pause();k.append(v)}
+const d=E("div",{className:"sv"},k,E("div",{className:"ket"},foto(kanal(x),x.pp),E("b",{textContent:kanal(x)}),E("p",{textContent:x.nama}),tombol("▲",()=>geser(-1)),tombol("▼",()=>geser(1))));d.x=x;sh.append(d);obs.observe(d)};
+l.filter(x=>x.short&&(x.file||x.url||x.yt)).forEach(tambah);
+let h=[],pesan="";if(kunciYt()){try{const a=favorit()||acakGame();let b=acakGame();if(b===a)b=GAME[(GAME.indexOf(a)+1)%GAME.length];const [m,n]=await Promise.all([a,b].map(g=>api(g+" #shorts","&videoDuration=short")));h=m.flatMap((v,i)=>n[i]?[v,n[i]]:[v]).filter((v,i,l)=>l.findIndex(w=>w.yt===v.yt)===i)}catch(e){pesan="Shorts YouTube gagal dimuat. Cek internet atau API key."}}else pesan="Isi API key YouTube di menu Akun supaya muncul Shorts dari YouTube.";
+if(tab!==t||!sh.isConnected)return;h.forEach(tambah);st.textContent=pesan;if(!sh.children.length){sh.remove();st.textContent=pesan||"Belum ada Shorts."}}
 else if(t==="upload"){const j=E("input",{type:"text",placeholder:"Judul"}),ket=E("textarea",{placeholder:"Deskripsi",rows:3}),link=E("input",{type:"text",placeholder:"Link YouTube atau link video .mp4"}),
 f=E("input",{type:"file",accept:"video/*,audio/*",hidden:true}),gb=E("input",{type:"file",accept:"image/*",hidden:true}),sh=E("input",{type:"checkbox"}),pv=E("div",{className:"pv"}),st=E("p");let thumb="",auto={};
 f.onchange=async()=>{const file=f.files[0];if(!file)return;st.textContent="Membaca file...";auto=await info(file);sh.checked=!!auto.short;pv.textContent="";pv.append(E(file.type.startsWith("audio")?"audio":"video",{src:U(file),controls:true}));st.textContent=file.name+" ("+(file.size/1048576).toFixed(1)+" MB)"};
@@ -1337,6 +1368,10 @@ B.append(E("div",{className:"form"},av,E("label",{textContent:"📷 Ganti foto p
 E("p",{textContent:"Subscription: "+(P.sub.join(", ")||"belum ada")}),E("h3",{textContent:"Videomu"}),E("div",{className:"grid"},...l.map(x=>kartu(x,true))))}}
 for(const[t,n,d]of[["beranda","Beranda",'<path class="h" d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["shorts","Shorts",'<path d="M16 3L7 8c-3 2-2 5 1 6-4 2-3 7 1 7l8-5c3-2 2-5-1-6 4-2 4-8 0-7z"/><path d="M10 9l5 3-5 3z"/>'],["upload","Upload",'<circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/>'],["akun","Akun",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>']]){const b=E("button",{onclick:()=>buka(t),innerHTML:'<svg viewBox="0 0 24 24">'+d+'</svg>'});b.setAttribute("aria-label",n);b.dataset.t=t;N.append(b)}
 document.getElementById("mdYT").textContent="🔒 YouTube asli";document.getElementById("mdYT").style.opacity=".5";document.getElementById("mdYT").onclick=()=>alert("YouTube asli dikunci. Pakai GC Tube ya.");
+const q=E("input",{type:"text",id:"mdQ",placeholder:"Telusuri atau tempel link",onkeydown:e=>{if(e.key==="Enter")yt(q.value.trim())}});
+document.getElementById("mdYT").before(E("div",{id:"mdS"},q,tombol("🔍",()=>yt(q.value.trim()))));
+for(const b of N.children)b.append(E("small",{textContent:b.getAttribute("aria-label")}));
+B.addEventListener("scroll",atur,true);
 document.getElementById("mdX").onclick=()=>{bersih();md.classList.remove("on");atur()};
 document.getElementById("bMedia").onclick=e=>{e.stopPropagation();md.classList.add("on");kotak();buka("beranda")}})()</script>
 </body>
