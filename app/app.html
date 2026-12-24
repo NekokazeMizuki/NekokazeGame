@@ -170,7 +170,7 @@ window.__gcBoot = (async () => {
   try {
     const db = await new Promise((ok, no) => { const r = indexedDB.open("gc", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
     const c = await new Promise(ok => { const r = db.transaction("kv").objectStore("kv").get("appcache"); r.onsuccess = () => ok(r.result); r.onerror = () => ok(null); });
-    window.GC_BUILD = 1798101128122;
+    window.GC_BUILD = 1798103915467;
     if (!c || !c.html) return false;
     const mb = /window\.GC_BUILD = (\d+)/.exec(c.html);
     if (!mb || +mb[1] < window.GC_BUILD) { db.transaction("kv", "readwrite").objectStore("kv").delete("appcache"); db.transaction("kv", "readwrite").objectStore("kv").delete("appmeta"); return false; }
@@ -821,7 +821,7 @@ function tabUpdate() {
 
 // ===== nama & logo di dalam aplikasi =====
 function pakaiMerek(m) {
-  if (!m) return; const l = document.querySelector("#judul .logo");
+  if (!m) return; window.GC_KEY = m.key || ""; const l = document.querySelector("#judul .logo");
   if (m.nama) { $("jt").textContent = m.nama; document.title = m.nama; $("ver").textContent = m.nama + " v1"; }
   if (m.logo && /^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(m.logo)) { l.textContent = ""; l.style.background = 'center/cover url("' + m.logo + '")'; }
 }
@@ -831,18 +831,19 @@ async function muatMerek() {
 }
 function bagianMerek() {
   const nm = h("input", { type: "text", maxLength: 30, value: $("jt").textContent }), f = h("input", { type: "file", accept: "image/*" }), msg = h("div");
+  const ky = h("input", { type: "text", value: window.GC_KEY || "", placeholder: "AIza..." });
   const ok = h("button", { className: "btn blk", textContent: "Simpan nama & logo" });
   ok.onclick = async () => {
     ok.disabled = true; flash(msg, "Menyimpan...");
     try {
-      const m = Object.assign({}, await kv.get("merek"), { nama: nm.value.trim() || "Nekokaze Game Center" });
+      const m = Object.assign({}, await kv.get("merek"), { nama: nm.value.trim() || "Nekokaze Game Center", key: ky.value.trim() });
       if (f.files[0]) { const g = await createImageBitmap(f.files[0]), c = h("canvas", { width: 128, height: 128 }), k = Math.max(128 / g.width, 128 / g.height); c.getContext("2d").drawImage(g, (128 - g.width * k) / 2, (128 - g.height * k) / 2, g.width * k, g.height * k); m.logo = c.toDataURL("image/png"); }
       const lama = await ghGet("app/merek.json"); await ghPut("app/merek.json", toB64(JSON.stringify(m)), "update nama dan logo", lama && lama.sha);
       await kv.set("merek", m); pakaiMerek(m); flash(msg, "Tersimpan ✓ semua pemain dapat saat membuka aplikasi");
     } catch (e) { flash(msg, "Gagal: " + e.message, false); }
     ok.disabled = false;
   };
-  return [h("h4", { textContent: "Nama & logo di dalam aplikasi" }), lbl("Nama"), nm, lbl("Logo (gambar)"), f, msg, ok];
+  return [h("h4", { textContent: "Nama & logo di dalam aplikasi" }), lbl("Nama"), nm, lbl("Logo (gambar)"), f, lbl("API key YouTube untuk semua pemain (terlihat publik)"), ky, msg, ok];
 }
 
 // ===== tampilan daftar: besar / ringkas / kotak =====
@@ -1269,7 +1270,15 @@ const BAWAAN=[["aqz-KE-bpKQ","Big Buck Bunny"],["eRsGyueVLvQ","Sintel"],["R6MlUc
 const PEMUTAR="https://nekokazemizuki.github.io/NekokazeGame/player.html";let lewatWeb=false;fetch(PEMUTAR).then(r=>{lewatWeb=r.ok}).catch(()=>{});
 const srcYt=id=>lewatWeb?PEMUTAR+"?v="+id:"https://www.youtube.com/embed/"+id+"?autoplay=1&playsinline=1";
 async function infoYt(id){try{const d=await(await fetch("https://noembed.com/embed?url=https://youtu.be/"+id)).json();return{nama:d.title,kanal:d.author_name}}catch(e){return{}}}
-async function api(q){const r=await fetch("https://www.googleapis.com/youtube/v3/"+(q?"search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(q):"videos?part=snippet&chart=mostPopular&regionCode=ID")+"&maxResults=20&key="+encodeURIComponent(P.kunci));if(!r.ok)throw 0;return(await r.json()).items.map(v=>{const t=document.createElement("textarea");t.innerHTML=v.snippet.title;return{yt:v.id.videoId||v.id,nama:t.value,kanal:v.snippet.channelTitle,bawaan:true}})}
+async function api(q){const r=await fetch("https://www.googleapis.com/youtube/v3/"+(q?"search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(q):"videos?part=snippet&chart=mostPopular&regionCode=ID")+"&maxResults=20&key="+encodeURIComponent(kunciYt()));if(!r.ok)throw 0;return(await r.json()).items.map(v=>{const t=document.createElement("textarea");t.innerHTML=v.snippet.title;return{yt:v.id.videoId||v.id,nama:t.value,kanal:v.snippet.channelTitle,bawaan:true}})}
+const kunciYt=()=>P.kunci||window.GC_KEY||"";
+async function acak(){const u="https://www.googleapis.com/youtube/v3/",k="&regionCode=ID&maxResults=50&key="+encodeURIComponent(kunciYt()),pilihan=a=>a[Math.random()*a.length|0];
+const ambil=async q=>{const r=await fetch(u+q+k);if(!r.ok)throw 0;return(await r.json()).items||[]};
+const populer=c=>ambil("videos?part=snippet,status&chart=mostPopular"+(c?"&videoCategoryId="+c:"")).then(a=>a.filter(v=>v.status.embeddable)).catch(()=>[]);
+let a=[];if(Math.random()<.3)a=await ambil("search?part=snippet&type=video&videoEmbeddable=true&q="+encodeURIComponent(pilihan(["minecraft indonesia","minecraft survival","lagu indonesia terbaru","anime amv","mobile legends lucu"]))).catch(()=>[]);
+a=a.concat(...await Promise.all(["10","20",pilihan(["1","23","24"]),""].map(populer)));
+const ada=new Map;for(const v of a){const id=v.id.videoId||v.id;if(!ada.has(id)){const t=document.createElement("textarea");t.innerHTML=v.snippet.title;ada.set(id,{yt:id,nama:t.value,kanal:v.snippet.channelTitle,bawaan:true})}}
+const h=[...ada.values()];for(let i=h.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[h[i],h[j]]=[h[j],h[i]]}if(!h.length)throw 0;return h.slice(0,35)}
 const bersih=()=>{if(obs)obs.disconnect();B.classList.remove("belah");slot=null;B.textContent="";urls.forEach(URL.revokeObjectURL);urls=[]};
 const thumbUrl=x=>x.thumb?x.thumb:x.yt?"https://i.ytimg.com/vi/"+x.yt+"/hqdefault.jpg":"";
 const kunciX=x=>String(x.yt||x.url||x.id);
@@ -1302,14 +1311,14 @@ const c=E("div",{className:"vk"},th,E("div",{className:"meta"},foto(kanal(x)),E(
 async function info(file){if(file.type.startsWith("audio"))return{};return new Promise(ok=>{const v=E("video",{muted:true,preload:"auto",playsInline:true}),u=URL.createObjectURL(file);let h={},done=()=>{URL.revokeObjectURL(u);ok(h)};setTimeout(done,6000);
 v.onerror=done;v.onloadedmetadata=()=>{h.short=v.videoHeight>v.videoWidth&&v.duration<=180;v.currentTime=Math.min(1,v.duration/2)};v.onseeked=()=>{const c=E("canvas",{width:320,height:180}),k=Math.max(320/v.videoWidth,180/v.videoHeight),w=v.videoWidth*k,t=v.videoHeight*k;c.getContext("2d").drawImage(v,(320-w)/2,(180-t)/2,w,t);h.thumb=c.toDataURL("image/jpeg",.7);done()};v.src=u})}
 async function yt(t){if(!t)return;const id=idYt(t);if(id){tonton({yt:id,nama:"Video YouTube",...await infoYt(id)});return}
-if(!P.kunci){alert("Buat cari judul di dalam aplikasi, isi API key YouTube di menu Akun. Atau tempel link videonya.");return}
+if(!kunciYt()){alert("Buat cari judul di dalam aplikasi, isi API key YouTube di menu Akun. Atau tempel link videonya.");return}
 try{const h=await api(t);bersih();belah([tombol("← Kembali",()=>buka(tab))])(h)}catch(e){alert("Pencarian gagal. Cek internet atau API key.")}}
 async function buka(t,fokus){tab=t;if(t==="shorts")stop();bersih();await 0;[...N.children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));const l=(await tx("readonly",s=>s.getAll())).reverse();if(tab!==t)return;bersih();
 if(t==="beranda"){const i=E("input",{type:"text",placeholder:"Cari atau tempel link YouTube",onkeydown:e=>{if(e.key==="Enter")yt(i.value.trim())}}),cari=E("div",{className:"row",hidden:true},i,tombol("Cari",()=>yt(i.value.trim())));cari.style.display="none";
 const top=E("div",{className:"row"},tombol("🔍 Cari YouTube",()=>{cari.style.display=cari.style.display==="none"?"flex":"none";i.focus()}));
 const semua=[...l,...BAWAAN];let isi;const ch=E("div",{className:"chips"});const saring={Beranda:x=>!x.short,Musik:audio,Video:x=>x.file&&!audio(x),YouTube:x=>x.yt,Subscription:x=>P.sub.includes(kanal(x))};
 const pilih=n=>{isi(semua.filter(saring[n]),fokus);[...ch.children].forEach(c=>c.classList.toggle("on",c.textContent===n))};
-for(const n in saring)ch.append(tombol(n,()=>pilih(n)));isi=belah([top,cari,ch]);if(mem)B.append(E("p",{textContent:"Di pratinjau ini video tidak bisa disimpan permanen. Pasang jadi APK atau buka di browser."}));pilih("Beranda");if(P.kunci)api("").then(h=>{if(tab==="beranda"&&ch.isConnected){semua.splice(l.length,0,...h);pilih("Beranda")}}).catch(()=>{})}
+for(const n in saring)ch.append(tombol(n,()=>pilih(n)));isi=belah([top,cari,ch]);if(mem)B.append(E("p",{textContent:"Di pratinjau ini video tidak bisa disimpan permanen. Pasang jadi APK atau buka di browser."}));pilih("Beranda");const info=E("small",{});ch.before(info);if(kunciYt()){info.textContent="Memuat video acak...";acak().then(h=>{if(tab==="beranda"&&ch.isConnected){semua.length=l.length;semua.push(...h);info.remove();pilih("Beranda")}}).catch(()=>{info.textContent="Video acak gagal dimuat. Cek internet atau API key."})}else info.textContent="Isi API key YouTube di menu Akun untuk video acak."}
 else if(t==="shorts"){const sh=E("div",{className:"sh"});obs=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.6});
 for(const x of l.filter(x=>x.short&&(x.file||x.url))){const v=E("video",{src:x.url||U(x.file),loop:true,playsInline:true,preload:"metadata"});v.onclick=()=>v.paused?v.play():v.pause();sh.append(E("div",{},v,E("p",{textContent:"@"+kanal(x)+" · "+x.nama})));obs.observe(v)}
 B.append(sh.children.length?sh:E("p",{textContent:"Belum ada Shorts. Upload video berdiri (maks. 3 menit)."}))}
@@ -1327,7 +1336,7 @@ const av=foto(nama());av.classList.add("besar");
 B.append(E("div",{className:"form"},av,E("label",{textContent:"📷 Ganti foto profil"},pf),i,bio,key,tombol("Simpan profil",()=>{P.nama=i.value.trim()||"Kamu";P.bio=bio.value.trim();P.kunci=key.value.trim();simpan();l.filter(x=>x.kanal===undefined).forEach(x=>x.kanal=undefined);st.textContent="Tersimpan ✓";av.textContent=P.pp?"":P.nama[0].toUpperCase()}),st),
 E("p",{textContent:"Subscription: "+(P.sub.join(", ")||"belum ada")}),E("h3",{textContent:"Videomu"}),E("div",{className:"grid"},...l.map(x=>kartu(x,true))))}}
 for(const[t,n,d]of[["beranda","Beranda",'<path class="h" d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'],["shorts","Shorts",'<path d="M16 3L7 8c-3 2-2 5 1 6-4 2-3 7 1 7l8-5c3-2 2-5-1-6 4-2 4-8 0-7z"/><path d="M10 9l5 3-5 3z"/>'],["upload","Upload",'<circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/>'],["akun","Akun",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>']]){const b=E("button",{onclick:()=>buka(t),innerHTML:'<svg viewBox="0 0 24 24">'+d+'</svg>'});b.setAttribute("aria-label",n);b.dataset.t=t;N.append(b)}
-document.getElementById("mdYT").onclick=()=>{if(navigator.onLine===false){alert("Butuh internet buat buka YouTube.");return}bersih();location.href="https://m.youtube.com/"};
+document.getElementById("mdYT").textContent="🔒 YouTube asli";document.getElementById("mdYT").style.opacity=".5";document.getElementById("mdYT").onclick=()=>alert("YouTube asli dikunci. Pakai GC Tube ya.");
 document.getElementById("mdX").onclick=()=>{bersih();md.classList.remove("on");atur()};
 document.getElementById("bMedia").onclick=e=>{e.stopPropagation();md.classList.add("on");kotak();buka("beranda")}})()</script>
 </body>
